@@ -1,0 +1,76 @@
+{
+  "gateway": {
+    "mode": "local"
+  },
+  "models": {
+    "mode": "merge",
+    "providers": {
+      "local": {
+        "baseUrl": "http://host.docker.internal:8080/v1",
+        "apiKey": "local-key",
+        "api": "openai-completions",
+        "timeoutSeconds": 300,
+        "contextTokens": 131072,
+        "maxTokens": 4096,
+        "models": [
+          {
+            "id": "qwen3.5-0.8b",
+            "name": "Qwen3.5 0.8B Local",
+            "reasoning": true,
+            "input": ["text"],
+            "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
+            "contextWindow": 131072,
+            "contextTokens": 131072,
+            "maxTokens": 4096
+          }
+        ]
+      }
+    }
+  },
+  "tools": {
+    "profile": "coding"
+  },
+  "agents": {
+    "defaults": {
+      "workspace": "/workspace",
+      "skipBootstrap": true,
+      "model": {
+        "primary": "local/qwen3.5-0.8b"
+      },
+      "experimental": {
+        "localModelLean": true
+      },
+      "models": {
+        "local/qwen3.5-0.8b": {
+          "alias": "QwenLocal"
+        }
+      },
+      "timeoutSeconds": 600,
+      "skills": [
+        "debugging-and-error-recovery",
+        "incremental-implementation",
+        "pytest"
+      ]
+    }
+  },
+  "skills": {
+    "entries": {
+      "debugging-and-error-recovery": {
+        "enabled": true
+      },
+      "incremental-implementation": {
+        "enabled": true
+      },
+      "pytest": {
+        "enabled": true
+      }
+    }
+  },
+  "plugins": {
+    "entries": {
+      "diffs": {
+        "enabled": true
+      }
+    }
+  }
+}

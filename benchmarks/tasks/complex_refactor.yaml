@@ -1,0 +1,26 @@
+id: complex_refactor
+complexity: high
+prompt: |
+  State the files you will be working on in the workspace.
+  
+  Refactor the buggy function in buggy.py:
+  - Handle empty input and non-numeric values safely
+  - Return 0 for invalid cases instead of crashing
+  - Add unit tests in test_buggy.py
+  Run: python3 -m pytest test_buggy.py -q || python3 test_buggy.py
+setup_files:
+  buggy.py: |
+    def average(nums):
+        total = 0
+        for n in nums:
+            total += n
+        return total / len(nums)
+success_checks:
+  - type: file_exists
+    path: buggy.py
+  - type: file_exists
+    path: test_buggy.py
+  - type: command_succeeds
+    command: python3 -c "from buggy import average; assert average([])==0; assert average([1,2,3])==2"
+  - type: command_succeeds
+    command: python3 -m pytest test_buggy.py -q || python3 test_buggy.py

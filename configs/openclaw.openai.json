@@ -1,0 +1,38 @@
+{
+  "gateway": {
+    "mode": "local"
+  },
+  "agents": {
+    "defaults": {
+      "workspace": "/workspace",
+      "model": {
+        "primary": "openai/gpt-4o-mini"
+      },
+      "timeoutSeconds": 600,
+      "skills": ["debugging-and-error-recovery", "incremental-implementation", "pytest"],
+      "sandbox": {
+        "mode": "off"
+      }
+    }
+  },
+  "skills": {
+    "entries": {
+      "pytest": {
+        "enabled": true
+      },
+      "incremental-implementation": {
+        "enabled": true
+      },
+      "debugging-and-error-recovery": {
+        "enabled": true
+      }
+    }
+  },
+  "plugins": {
+    "entries": {
+      "diffs": {
+        "enabled": true
+      }
+    }
+  }
+}

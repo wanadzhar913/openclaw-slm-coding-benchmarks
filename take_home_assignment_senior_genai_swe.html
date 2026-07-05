@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Take-Home Assignment - Senior AI Software Engineer</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            color: #333;
+            background-color: #f9f9f9;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+        h2 {
+            color: #2c3e50;
+            margin-top: 30px;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 8px;
+        }
+        h3 {
+            color: #34495e;
+            margin-top: 25px;
+        }
+        .meta-info {
+            background: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .meta-info p {
+            margin: 5px 0;
+        }
+        strong {
+            color: #2c3e50;
+        }
+        ul, ol {
+            margin: 15px 0;
+            padding-left: 25px;
+        }
+        li {
+            margin: 8px 0;
+        }
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9em;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+        pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+            font-weight: 600;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .highlight {
+            background-color: #fff3cd;
+            padding: 15px;
+            border-left: 4px solid #ffc107;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .emphasis {
+            background-color: #d4edda;
+            padding: 15px;
+            border-left: 4px solid #28a745;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        hr {
+            border: none;
+            border-top: 2px solid #ecf0f1;
+            margin: 30px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Take-Home Assignment</h1>
+        <h2>Senior AI Software Engineer</h2>
+
+        <div class="meta-info">
+            <p><strong>Format:</strong> Take-home</p>
+            <p><strong>Submission Deadline:</strong> 1 week from assignment date</p>
+            <p><strong>Language:</strong> Python (preferred), any language acceptable</p>
+            <p><strong>Hardware Assumption:</strong> Consumer laptop/desktop, no dedicated GPU required. Can use Docker to set up simulation environment with no GPU allocation.</p>
+        </div>
+
+        <hr>
+
+        <h2>The Task: Optimize a Local AI Agent on a Small Language Model</h2>
+        <p>You are given an open-source coding agent (open-claw) and a small language model (Qwen 3.5 0.8B). Your goal is to get the agent running locally, establish a performance baseline, and then iteratively improve both <strong>serving speed</strong> and <strong>agent performance</strong> — documenting your reasoning at each step.</p>
+        <p>This exercise simulates a real-world scenario: deploying AI agents on resource-constrained edge or client devices where local inference is preferred.</p>
+
+        <hr>
+
+        <h2>Requirements</h2>
+
+        <h3>Phase 1: Setup & Baseline</h3>
+        <ul>
+            <li>Set up open-claw locally on a machine without a dedicated GPU. Docker image is acceptable and recommended. Document any setup issues encountered and how you resolved them.</li>
+            <li>Configure the agent to use Qwen 3.5 0.8B as the backing model.</li>
+            <li>Establish a baseline measurement:
+                <ul>
+                    <li>Run a set of representative agent tasks (suggesting at least 3 different tasks of varying complexity), reference to popular agentic benchmarks to pick representative tasks.</li>
+                    <li>Record baseline metrics: <strong>serving speed</strong> (expected: ~1–2 minutes per task, machine-dependent) and <strong>agent performance</strong> (task completion rate, output quality, reasoning steps, etc.)</li>
+                    <li>Document your measurement methodology (what you measured, how, and why)</li>
+                </ul>
+            </li>
+        </ul>
+
+        <h3>Phase 2: Optimization Iterations</h3>
+        <p>Develop a strategy to improve serving speed and/or agent performance — choose at least two of the following approaches (or propose your own):</p>
+        <ul>
+            <li><strong>Model quantization</strong> (e.g., GGUF, AWQ, GPTQ)</li>
+            <li><strong>Inference engine optimization</strong> (e.g., llama.cpp, vLLM, TensorRT-LLM)</li>
+            <li><strong>Prompt/context optimization</strong> (reduce token count, smarter truncation, better prompts)</li>
+            <li><strong>Agent architecture changes</strong> (fewer LLM round-trips, caching, parallel tool calls, improved reasoning patterns)</li>
+            <li><strong>Hardware-specific tuning</strong> (CPU threading, memory mapping, batch sizing)</li>
+            <li><strong>Agent workflow improvements</strong> (better tool selection, task decomposition, error handling)</li>
+        </ul>
+
+        <p>Demonstrate multiple iterations (minimum 3 iterations):</p>
+        <ul>
+            <li>Each iteration should target a specific bottleneck (inference speed, agent accuracy, task completion, etc.)</li>
+            <li>Re-measure after each change using the same tasks from Phase 1</li>
+            <li>Record before/after metrics for each iteration (both speed and performance metrics)</li>
+        </ul>
+
+        <div class="highlight">
+            <strong>Pick a specific area of focus within agent work — you do not need to optimize everything. Depth over breadth is preferred.</strong>
+        </div>
+
+        <h3>Phase 3: Write-Up</h3>
+        <p>Document your work in a structured write-up document covering:</p>
+        <ul>
+            <li>Environment details especially any difficulties you've encountered.</li>
+            <li>Baseline measurements and methodology and why you choose them.</li>
+            <li>For each optimization iteration:
+                <ul>
+                    <li>What you changed and why you expected it to help</li>
+                    <li>The result (with measurements)</li>
+                    <li>What you learned — including negative results</li>
+                </ul>
+            </li>
+            <li>A summary table of all iterations with before/after metrics (both speed and performance)</li>
+            <li>Recommendations for further improvements you would pursue given more time</li>
+        </ul>
+
+        <hr>
+
+        <h2>Getting Started</h2>
+
+        <h3>Option 1: Docker (if you find a suitable image)</h3>
+        <pre><code>docker pull &lt;open-claw-image&gt;
+docker run -it &lt;open-claw-image&gt;</code></pre>
+
+        <h3>Option 2: Local install (preferred)</h3>
+        <pre><code>git clone &lt;open-claw-repo&gt;
+cd open-claw
+pip install -r requirements.txt
+
+# Download and configure Qwen 3.5 0.8B
+# (Document your chosen method)</code></pre>
+
+        <hr>
+
+        <h2>Suggested Test Tasks</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Task</th>
+                    <th>Description</th>
+                    <th>Complexity</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Simple</td>
+                    <td>"Create a Python file that prints Hello World"</td>
+                    <td>Low — single file, no reasoning</td>
+                </tr>
+                <tr>
+                    <td>Medium</td>
+                    <td>"Write a function that finds two numbers in a list that sum to a target"</td>
+                    <td>Medium — algorithm design</td>
+                </tr>
+                <tr>
+                    <td>Complex</td>
+                    <td>"Refactor this function to handle edge cases and add unit tests" (provide a buggy snippet)</td>
+                    <td>High — multi-step, multiple files</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <hr>
+
+        <h2>Deliverables</h2>
+        <ul>
+            <li>Write-up (Word or Google doc) as described in Phase 3</li>
+            <li>Configuration files and/or scripts used for each optimization iteration; shared git repository is ok.</li>
+            <li>Raw performance logs or screenshots showing before/after measurements</li>
+            <li>A brief README explaining how to reproduce your setup</li>
+        </ul>
+
+        <div class="emphasis">
+            <p><strong>Submit as a GitHub repository (private, invite evaluators).</strong> You will be asked to walk through the result and showcase your own contribution and thinking during the final in-person interview.</p>
+            <p><em>*AI tools can be used, but you need to show your unique contributions and decision making strategies.</em></p>
+        </div>
+
+        <hr>
+
+        <h2>Follow-Up Discussion (video call, 1 hour)</h2>
+        <p>Then move onto hiring discussions.</p>
+    </div>
+</body>
+</html>

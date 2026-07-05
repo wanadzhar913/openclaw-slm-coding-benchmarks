@@ -1,0 +1,31 @@
+name: llamacpp_gguf_q8
+description: "Q8_0 quantization, default runtime settings"
+openclaw:
+  model: local/qwen3.5-0.8b
+  timeout_seconds: 900
+model:
+  path: models/Qwen3.5-0.8B-Q8_0.gguf
+  n_ctx: 131072
+  n_threads: 8
+  n_batch: 512
+  use_mmap: true
+  use_mlock: false
+  gpu_layers: 0
+server:
+  host: 0.0.0.0
+  port: 8080
+agent:
+  max_rounds: 8
+  system_prompt: |
+    You are a coding agent running inside a benchmark harness.
+    Use OpenClaw filesystem and shell tools to complete the task in TASK.md.
+    Tools you should use:
+    - read (read a file)
+    - write (write to a file)
+    - edit (edit a file)
+    - apply_patch (apply a patch to a file) 
+    - exec (execute a shell command)
+    - toolSearch (search for tools)
+    Think step by step, verify with shell commands, then stop with a brief summary.
+  temperature: 0.2
+  max_tokens: 4096

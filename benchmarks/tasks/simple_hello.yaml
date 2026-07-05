@@ -1,0 +1,16 @@
+id: simple_hello
+complexity: simple
+prompt: |
+  Create a Python file named hello.py in the workspace that prints "Hello World".
+  Run it to verify output.
+success_checks:
+  - type: file_exists
+    path: hello.py
+  - type: file_contains
+    path: hello.py
+    substring: print
+  - type: command_succeeds
+    command: python3 hello.py
+  - type: command_output_contains
+    command: python3 hello.py
+    substring: Hello World

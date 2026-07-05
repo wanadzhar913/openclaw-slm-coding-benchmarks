@@ -1,0 +1,16 @@
+id: two_sum
+complexity: medium
+original_dataset_id: leetcode_easy_1
+prompt: |
+  Write a Python module two_sum.py with a function:
+    def two_sum(nums: list[int], target: int) -> tuple[int, int] | None
+  that returns indices of two numbers summing to target, or None if none exist.
+  Include a simple test in the same file using assert statements.
+  Run: python3 two_sum.py
+success_checks:
+  - type: file_exists
+    path: two_sum.py
+  - type: command_succeeds
+    command: python3 two_sum.py
+  - type: command_succeeds
+    command: python3 -c "from two_sum import two_sum; assert two_sum([2,7,11,15], 9) == (0, 1); assert two_sum([1,2,3], 7) is None"

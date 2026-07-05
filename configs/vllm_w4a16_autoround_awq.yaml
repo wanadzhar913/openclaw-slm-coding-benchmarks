@@ -1,0 +1,40 @@
+name: vllm_w4a16_autoround_awq
+description: "vLLM CPU backend with small Qwen instruct model with W4A16 AWQ quantization"
+openclaw:
+  model: local/qwen3.5-0.8b
+  timeout_seconds: 900
+model:
+  id: Vishva007/Qwen3.5-0.8B-W4A16-AutoRound-AWQ
+  served_model_name: qwen3.5-0.8b
+  dtype: bfloat16
+  max_model_len: 2048
+  max_num_batched_tokens: 512
+  max_num_seqs: 1
+  tensor_parallel: 1
+  quantization: awq
+cpu:
+  # KV cache size in GiB (e.g. 40 = 40 GiB). Larger values allow more parallel requests;
+  # tune for your hardware and memory usage.
+  VLLM_CPU_KVCACHE_SPACE: 1
+  # OpenMP thread binding (logical CPU IDs from `lscpu -e`; the CPU column, not CORE).
+  # This machine (MSI/WSL): 6 physical cores, 12 logical CPUs with HT:
+  #   physical CORE 0 -> logical 0,1   CORE 1 -> 2,3   ...   CORE 5 -> 10,11
+  # Use one logical CPU per physical core (even IDs: first HT sibling in each pair).
+  # Reserve the last 2 physical cores (logical 8-11) for HTTP/tokenization;
+  # OpenMP uses physical cores 0-3 only -> logical 0,2,4,6.
+  # For tensor parallel=2, use pipe syntax, e.g. "0,2,4,6|8,10,12,14".
+  VLLM_CPU_OMP_THREADS_BIND: "auto"
+  # MoE layer prepack via ipex.llm.modules.GatedMLPMOE. Default 1 (true);
+  # set 0 on unsupported CPUs. Not used for this non-MoE model.
+  VLLM_CPU_MOE_PREPACK: 1
+server:
+  host: 0.0.0.0
+  port: 8080
+agent:
+  max_rounds: 8
+  system_prompt: |
+    You are a coding agent running inside a benchmark harness.
+    Use OpenClaw filesystem and shell tools to complete the task in TASK.md.
+    Think step by step, verify with shell commands, then stop with a brief summary.
+  temperature: 0.2
+  max_tokens: 768

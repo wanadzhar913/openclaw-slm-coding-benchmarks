@@ -1,0 +1,16 @@
+# Environment variables
+.env
+
+# OpenClaw
+openclaw/
+.openclaw/
+.openclaw-auth-profile-secrets/
+workspaces/
+
+# LLM models
+models/
+
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
