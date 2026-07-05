@@ -18,6 +18,7 @@ DEFAULT_USE_MLOCK=false
 DEFAULT_SERVER_HOST="0.0.0.0"
 DEFAULT_SERVER_PORT=8080
 DEFAULT_GPU_LAYERS=0
+KV_CACHE_TYPE_UNSET="__UNSET__"
 
 read_yaml_value() {
   local file="$1"
@@ -66,6 +67,7 @@ use_mlock="$(read_yaml_value "${CONFIG}" model use_mlock "${DEFAULT_USE_MLOCK}")
 server_host="$(read_yaml_value "${CONFIG}" server host "${DEFAULT_SERVER_HOST}")"
 server_port="$(read_yaml_value "${CONFIG}" server port "${DEFAULT_SERVER_PORT}")"
 gpu_layers="$(read_yaml_value "${CONFIG}" model gpu_layers "${DEFAULT_GPU_LAYERS}")"
+kv_cache_type="$(read_yaml_value "${CONFIG}" model kv_cache_type "${KV_CACHE_TYPE_UNSET}")"
 model_path_host="${ROOT}/${model_path_rel}"
 if [[ ! -f "${model_path_host}" ]]; then
   echo "Missing model file: ${model_path_host}" >&2
@@ -88,6 +90,15 @@ docker_args=(
   -v "${models_dir}:/models:ro"
   -p "${server_port}:${server_port}"
 )
+
+if [[ "${kv_cache_type}" != "${KV_CACHE_TYPE_UNSET}" \
+  && -n "${kv_cache_type}" \
+  && "${kv_cache_type}" != "null" ]]; then
+  docker_args+=(
+    -e "LLAMA_ARG_CACHE_TYPE_K=${kv_cache_type}"
+    -e "LLAMA_ARG_CACHE_TYPE_V=${kv_cache_type}"
+  )
+fi
 
 if docker container inspect "${CONTAINER_NAME}" >/dev/null 2>&1; then
   echo "Stopping existing container: ${CONTAINER_NAME}"
@@ -113,6 +124,10 @@ if [[ "$(to_bool_flag "${use_mlock}")" == "true" ]]; then
   server_args+=(--mlock)
 fi
 
+echo "=================================================="
+echo "========== Starting llama.cpp server... =========="
+echo "=================================================="
+echo
 echo "Starting llama.cpp server in Docker"
 echo "  Image:      ${LLAMA_CPP_IMAGE}"
 echo "  Config:     ${CONFIG}"
@@ -125,8 +140,14 @@ echo "  n_batch:    ${n_batch} (-ub)"
 echo "  use_mmap:   ${use_mmap}"
 echo "  use_mlock:  ${use_mlock}"
 echo "  gpu_layers: ${gpu_layers}"
+if [[ "${kv_cache_type}" != "${KV_CACHE_TYPE_UNSET}" \
+  && -n "${kv_cache_type}" \
+  && "${kv_cache_type}" != "null" ]]; then
+  echo "  kv_cache_type: ${kv_cache_type} (K and V)"
+fi
 echo
 echo "docker ${docker_args[*]} ${LLAMA_CPP_IMAGE} ${server_args[*]}"
 echo
 
 exec docker "${docker_args[@]}" "${LLAMA_CPP_IMAGE}" "${server_args[@]}"
+echo

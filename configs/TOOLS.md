@@ -1,17 +1,17 @@
-Available tools
+### Available Tools ###
 
 - read
   Parameters:
-    - file (required): Path to the file to read.
+    - path (required): Path to the file to read.
 
 - write
   Parameters:
-    - file (required): Path of the file to create or overwrite.
+    - path (required): Path of the file to create or overwrite.
     - content (required): Complete file contents to write.
 
 - edit
   Parameters:
-    - file (required): File to modify.
+    - path (required): File to modify.
     - old_string (required): Exact text to search for.
     - new_string (required): Replacement text.
     - replace_all (optional): Replace every occurrence instead of only the first.
@@ -39,3 +39,18 @@ Available tools
   Parameters:
     - query (required): Natural language description of the tool you need.
     - category (optional): Restrict the search to a specific tool category.
+
+- benchmark_verify
+  Parameters:
+    - checks_path (optional): Path to TASK_CHECKS.json. Defaults to /workspace/TASK_CHECKS.json.
+  Use after making changes or running verification commands. If it reports all checks passed, stop immediately and provide the final summary.
+  If benchmark_verify is not directly callable, use tool_search to find benchmark_verify, tool_describe to load its schema, then tool_call with that exact tool id.
+
+### Rules ###
+
+Important tool rules:
+- Use these exact tool names only: read, write, edit, apply_patch, exec, toolSearch.
+- Also use benchmark_verify when it is available.
+- Do not call tool_call, tool_search, session, or process directly.
+- If a tool fails because of bad parameters, reread this file and change the next call.
+- Do not retry the same failed tool name with the same arguments.

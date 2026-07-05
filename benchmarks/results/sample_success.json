@@ -1,0 +1,73 @@
+{
+  "profile": "llamacpp_gguf_q4__simple_hello__simple",
+  "description": "Q4_K_M quantization for faster inference",
+  "executor": "openclaw-docker",
+  "timestamp": "2026-07-05T04:09:26.362183+00:00",
+  "config": "configs/llamacpp_gguf_q4.yaml",
+  "tasks": [
+    {
+      "profile": "llamacpp_gguf_q4__simple_hello__simple",
+      "task_id": "simple_hello",
+      "complexity": "simple",
+      "executor": "openclaw-docker",
+      "workspace_path": ".openclaw/llamacpp_gguf_q4/workspace/simple_hello",
+      "wall_time_s": 110.882,
+      "llm_rounds": 32,
+      "tool_calls": 32,
+      "tool_failures": 0,
+      "tool_names": [
+        "read",
+        "tool_call",
+        "write",
+        "tool_search",
+        "exec",
+        "process"
+      ],
+      "prompt_tokens": 3709,
+      "completion_tokens": 1920,
+      "total_tokens": 8268,
+      "tokens_per_sec": 17.32,
+      "agent_completed": true,
+      "openclaw_exit_code": 0,
+      "task_success": true,
+      "stop_reason": "stop",
+      "final_assistant_text": "The Python file has been created and verified. Here's the summary of what was done:\n\n1. Created `/workspace/hello.py` with `print(\"Hello World\")`\n2. Successfully executed the Python file to verify the output is \"Hello World\"\n\n**Files changed:**\n- `/workspace/hello.py` - Created with the print statement\n\n**Verification:**\n```\nFile written successfully to /workspace/hello.py (20 bytes)\nCommand executed to /workspace/hello.py returned \"Hello World\"\n```",
+      "execution_trace": {
+        "winnerProvider": "local",
+        "winnerModel": "qwen3.5-0.8b",
+        "attempts": [
+          {
+            "provider": "local",
+            "model": "qwen3.5-0.8b",
+            "result": "success",
+            "stage": "assistant"
+          }
+        ],
+        "fallbackUsed": false,
+        "runner": "embedded"
+      },
+      "check_details": [
+        "PASSED: file_exists",
+        "PASSED: file_contains",
+        "PASSED: command_succeeds",
+        "PASSED: command_output_contains"
+      ],
+      "transcript": [
+        {
+          "role": "assistant",
+          "content": "The Python file has been created and verified. Here's the summary of what was done:\n\n1. Created `/workspace/hello.py` with `print(\"Hello World\")`\n2. Successfully executed the Python file to verify the output is \"Hello World\"\n\n**Files changed:**\n- `/workspace/hello.py` - Created with the print statement\n\n**Verification:**\n```\nFile written successfully to /workspace/hello.py (20 bytes)\nCommand executed to /workspace/hello.py returned \"Hello World\"\n```"
+        }
+      ],
+      "openclaw_stdout": "urn\": {\n        \"promptChars\": 104,\n        \"runtimeContextChars\": 0\n      }\n    },\n    \"finalPromptText\": \"Create a Python file named hello.py in the workspace that prints \\\"Hello World\\\".\\nRun it to verify output.\",\n    \"finalAssistantVisibleText\": \"The Python file has been created and verified. Here's the summary of what was done:\\n\\n1. Created `/workspace/hello.py` with `print(\\\"Hello World\\\")`\\n2. Successfully executed the Python file to verify the output is \\\"Hello World\\\"\\n\\n**Files changed:**\\n- `/workspace/hello.py` - Created with the print statement\\n\\n**Verification:**\\n```\\nFile written successfully to /workspace/hello.py (20 bytes)\\nCommand executed to /workspace/hello.py returned \\\"Hello World\\\"\\n```\",\n    \"finalAssistantRawText\": \"The Python file has been created and verified. Here's the summary of what was done:\\n\\n1. Created `/workspace/hello.py` with `print(\\\"Hello World\\\")`\\n2. Successfully executed the Python file to verify the output is \\\"Hello World\\\"\\n\\n**Files changed:**\\n- `/workspace/hello.py` - Created with the print statement\\n\\n**Verification:**\\n```\\nFile written successfully to /workspace/hello.py (20 bytes)\\nCommand executed to /workspace/hello.py returned \\\"Hello World\\\"\\n```\",\n    \"replayInvalid\": true,\n    \"livenessState\": \"working\",\n    \"stopReason\": \"stop\",\n    \"executionTrace\": {\n      \"winnerProvider\": \"local\",\n      \"winnerModel\": \"qwen3.5-0.8b\",\n      \"attempts\": [\n        {\n          \"provider\": \"local\",\n          \"model\": \"qwen3.5-0.8b\",\n          \"result\": \"success\",\n          \"stage\": \"assistant\"\n        }\n      ],\n      \"fallbackUsed\": false,\n      \"runner\": \"embedded\"\n    },\n    \"requestShaping\": {\n      \"thinking\": \"medium\"\n    },\n    \"toolSummary\": {\n      \"calls\": 32,\n      \"tools\": [\n        \"read\",\n        \"tool_call\",\n        \"write\",\n        \"tool_search\",\n        \"exec\",\n        \"process\"\n      ],\n      \"failures\": 0\n    },\n    \"completion\": {\n      \"stopReason\": \"stop\",\n      \"finishReason\": \"stop\"\n    }\n  }\n}\n",
+      "openclaw_stderr": "id\":\"hello.py\"}}\n[tools] tool_call failed: Unknown tool id: tool_call raw_params={\"id\":\"tool_call\",\"args\":{\"file\":\"hello.py\",\"args\":{\"path\":\"/workspace/hello.py\"}}}\n[tools] tool_call failed: Missing required parameter: path (received: file, content). Supply correct parameters before retrying. raw_params={\"id\":\"write\",\"args\":{\"file\":\"hello.py\",\"content\":\"print(\\\"Hello World\\\")\"}}\n[tools] tool_call failed: Unknown tool id: tool_search raw_params={\"id\":\"tool_search\",\"args\":{\"query\":\"hello.py\"}}\n[tools] tool_call failed: Missing required parameter: path (received: file, content). Supply correct parameters before retrying. raw_params={\"id\":\"write\",\"args\":{\"file\":\"hello.py\",\"content\":\"print(\\\"Hello World\\\")\"}}\n[tools] tool_call failed: Missing required parameter: path (received: file, content). Supply correct parameters before retrying. raw_params={\"id\":\"write\",\"args\":{\"file\":\"hello.py\",\"content\":\"print(\\\"Hello World\\\")\"}}\n[tools] tool_call failed: Unknown tool id: tool_call raw_params={\"id\":\"tool_call\",\"args\":{\"file\":\"hello.py\",\"args\":{\"path\":\"hello.py\"}}}\n[tools] tool_call failed: Missing required parameter: path (received: file, content). Supply correct parameters before retrying. raw_params={\"id\":\"write\",\"args\":{\"file\":\"/workspace/hello.py\",\"content\":\"print(\\\"Hello World\\\")\"}}\n[tools] tool_call failed: Unknown tool id: tool_call raw_params={\"id\":\"tool_call\",\"args\":{\"file\":\"/workspace/hello.py\",\"args\":{\"path\":\"/workspace/hello.py\"}}}\n[tools] tool_call failed: Unknown tool id: tool_call raw_params={\"id\":\"tool_call\",\"args\":{\"file\":\"/workspace/python\",\"args\":{\"path\":\"/workspace/python\"}}}\n[tools] tool_call failed: Unknown tool id: tool_call raw_params={\"id\":\"tool_call\",\"args\":{\"file\":\"/workspace/hello.py\",\"args\":{\"path\":\"/workspace/hello.py\"}}}\n[tools] tool_call failed: Unknown tool id: session raw_params={\"id\":\"session\",\"args\":{\"file\":\"/workspace/hello.py\",\"args\":{\"path\":\"/workspace/hello.py\"}}}\n[agent] run 6d78812b-92af-4616-b570-80b85cd5ac73 ended with stopReason=stop\n"
+    }
+  ],
+  "aggregate": {
+    "total_wall_time_s": 110.882,
+    "avg_wall_time_s": 110.882,
+    "task_success_rate": 1.0,
+    "avg_tokens_per_sec": 17.32,
+    "avg_llm_rounds": 32.0,
+    "avg_tool_calls": 32.0
+  }
+}

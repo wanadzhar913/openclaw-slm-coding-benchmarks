@@ -4,6 +4,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OPENCLAW_DIR="${ROOT}/openclaw"
+BENCHMARK_VERIFY_PLUGIN_SOURCE="${ROOT}/plugins/benchmark-verify"
 OPENCLAW_COMMIT="40d4e321105a860880657891e3a43920485dabc5"
 OPENCLAW_REPO="https://github.com/openclaw/openclaw.git"
 OPENCLAW_IMAGE="${OPENCLAW_IMAGE:-alpine/openclaw:2026.6.9}"
@@ -169,6 +170,18 @@ sync_openclaw_skills() {
   echo "Installed skills: ${src} -> ${dest}"
 }
 
+sync_benchmark_verify_plugin() {
+  local dest="${OPENCLAW_WORKSPACE_DIR}/.benchmark-verify-plugin"
+  if [[ ! -d "${BENCHMARK_VERIFY_PLUGIN_SOURCE}" ]]; then
+    echo "Benchmark verify plugin source not found: ${BENCHMARK_VERIFY_PLUGIN_SOURCE}" >&2
+    exit 1
+  fi
+  rm -rf "${dest}"
+  mkdir -p "${dest}"
+  cp -a "${BENCHMARK_VERIFY_PLUGIN_SOURCE}/." "${dest}/"
+  echo "Installed benchmark verify plugin source: ${BENCHMARK_VERIFY_PLUGIN_SOURCE} -> ${dest}"
+}
+
 compose_args() {
   COMPOSE_ARGS=(-f docker-compose.yml -f docker-compose.extra.yml)
 }
@@ -193,6 +206,11 @@ wait_for_gateway() {
   return 1
 }
 
+echo "=================================================="
+echo "========== Setting up OpenClaw agent... =========="
+echo "=================================================="
+echo
+
 ensure_openclaw_source
 patch_docker_compose
 write_extra_compose
@@ -202,6 +220,7 @@ install_openclaw_config
 sync_workspace_agent_files
 sync_profile_env
 sync_openclaw_skills
+sync_benchmark_verify_plugin
 cd "${OPENCLAW_DIR}"
 compose_args
 
@@ -218,6 +237,11 @@ wait_for_gateway "http://127.0.0.1:18789/readyz" "is ready" 60 2
 
 # Run the post-install script to install coding utilities
 "${ROOT}/scripts/post_openclaw_install.sh"
+
+echo "Restarting gateway to load installed plugins..."
+docker compose "${COMPOSE_ARGS[@]}" restart openclaw-gateway
+wait_for_gateway "http://127.0.0.1:18789/healthz" "is running" 60 2
+wait_for_gateway "http://127.0.0.1:18789/readyz" "is ready" 60 2
 
 dashboard_url="http://127.0.0.1:${OPENCLAW_GATEWAY_PORT}/#token=${OPENCLAW_GATEWAY_TOKEN}"
 localhost_url="http://localhost:${OPENCLAW_GATEWAY_PORT}/#token=${OPENCLAW_GATEWAY_TOKEN}"
@@ -239,7 +263,12 @@ echo "  - From Windows browser on WSL/Docker Desktop, try the Alt (WSL) localhos
 echo "  - Manual login: open http://127.0.0.1:${OPENCLAW_GATEWAY_PORT}/, set WebSocket to ws://127.0.0.1:${OPENCLAW_GATEWAY_PORT}, paste Token."
 echo "  - If auth still fails, clear saved gateway settings in the browser and reconnect."
 echo "  - Reprint URLs: bash scripts/print_openclaw_gateway_token.sh ${PROFILE}"
+echo
 echo "Docker note: device-auth bypass is enabled for local dev; token must match configs/openclaw.gateway.env"
+echo
+echo "=================================================="
+echo "========== Starting benchmark tasks... ==========="
+echo "=================================================="
 echo
 echo "Dispatch benchmark tasks separately, e.g.:"
 echo "  uv run scripts/run_benchmark.py ${CONFIG_SOURCE} --profile ${PROFILE}"

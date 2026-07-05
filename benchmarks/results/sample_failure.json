@@ -1,0 +1,67 @@
+{
+  "profile": "llamacpp_gguf_q4__simple_hello__simple",
+  "model_profile": "llamacpp_gguf_q4",
+  "description": "llamacpp_gguf_q4.yaml / simple_hello (simple)",
+  "model_description": "Q4_K_M quantization for faster inference",
+  "executor": "openclaw-docker",
+  "timestamp": "2026-07-05T05:48:30.950642+00:00",
+  "config": "configs/llamacpp_gguf_q4.yaml",
+  "tasks": [
+    {
+      "profile": "llamacpp_gguf_q4__simple_hello__simple",
+      "model_profile": "llamacpp_gguf_q4",
+      "config_stem": "llamacpp_gguf_q4",
+      "task_id": "simple_hello",
+      "complexity": "simple",
+      "executor": "openclaw-docker",
+      "workspace_path": ".openclaw/llamacpp_gguf_q4/workspace/simple_hello",
+      "wall_time_s": 301.657,
+      "llm_rounds": 84,
+      "tool_calls": 84,
+      "tool_failures": 0,
+      "tool_names": [
+        "write",
+        "tool_call",
+        "exec",
+        "process",
+        "sessions_list"
+      ],
+      "prompt_tokens": 16678,
+      "completion_tokens": 3044,
+      "total_tokens": 474427,
+      "tokens_per_sec": 10.09,
+      "agent_completed": true,
+      "openclaw_exit_code": 0,
+      "task_success": true,
+      "stop_reason": "",
+      "final_assistant_text": "",
+      "execution_trace": null,
+      "check_details": [
+        "PASSED: file_exists",
+        "PASSED: file_contains",
+        "PASSED: command_succeeds",
+        "PASSED: command_output_contains"
+      ],
+      "transcript": [
+        {
+          "role": "assistant",
+          "content": "LLM request failed."
+        },
+        {
+          "role": "assistant",
+          "content": "Request timed out before a response was generated. Please try again, or increase `agents.defaults.timeoutSeconds` in your config."
+        }
+      ],
+      "openclaw_stdout": " {\n            \"name\": \"debugging-and-error-recovery\",\n            \"blockChars\": 479\n          },\n          {\n            \"name\": \"incremental-implementation\",\n            \"blockChars\": 447\n          },\n          {\n            \"name\": \"pytest\",\n            \"blockChars\": 286\n          }\n        ]\n      },\n      \"tools\": {\n        \"listChars\": 0,\n        \"schemaChars\": 513,\n        \"entries\": [\n          {\n            \"name\": \"tool_search\",\n            \"summaryChars\": 41,\n            \"summaryHash\": \"a00e30097a87190337163a87cfc95fe60a76e34b11f291c5335d6aee874e42db\",\n            \"schemaChars\": 178,\n            \"schemaHash\": \"e4131f1745f11f7060994c221237d1825eb7cc75884d323c722229034d52a8ef\",\n            \"propertiesCount\": 2\n          },\n          {\n            \"name\": \"tool_describe\",\n            \"summaryChars\": 56,\n            \"summaryHash\": \"a3d83adf8d50fc1c691d9170be4b7e6ee04cd236aadca5dc140e58b87ab21fc2\",\n            \"schemaChars\": 125,\n            \"schemaHash\": \"8b60055097c87990f29b27c1f82ecea48435ffb1163c486121a2189f118aa0a4\",\n            \"propertiesCount\": 1\n          },\n          {\n            \"name\": \"tool_call\",\n            \"summaryChars\": 59,\n            \"summaryHash\": \"e2cadd0b5a43a3f7b568f1c4951cf0a6b0a061608474db5881f38f674d844846\",\n            \"schemaChars\": 210,\n            \"schemaHash\": \"f48bfb0705c11b32ccbdfd456b791ce458604b1f51b1e31f61bc2d7b25ae07b9\",\n            \"propertiesCount\": 2\n          }\n        ]\n      },\n      \"currentTurn\": {\n        \"promptChars\": 104,\n        \"runtimeContextChars\": 0\n      }\n    },\n    \"finalPromptText\": \"Create a Python file named hello.py in the workspace that prints \\\"Hello World\\\".\\nRun it to verify output.\",\n    \"replayInvalid\": true,\n    \"livenessState\": \"working\",\n    \"timeoutPhase\": \"provider\",\n    \"providerStarted\": true,\n    \"toolSummary\": {\n      \"calls\": 84,\n      \"tools\": [\n        \"write\",\n        \"tool_call\",\n        \"exec\",\n        \"process\",\n        \"sessions_list\"\n      ],\n      \"failures\": 0\n    }\n  }\n}\n",
+      "openclaw_stderr": "[plugins] plugins.allow is empty; discovered non-bundled plugins may auto-load: diffs (/home/node/.openclaw/npm/projects/openclaw-diffs-3468e762c3/node_modules/@openclaw/diffs/dist/index.js). Set plugins.allow to explicit trusted ids.\n[plugins] plugins.allow is empty; discovered non-bundled plugins may auto-load: diffs (/home/node/.openclaw/npm/projects/openclaw-diffs-3468e762c3/node_modules/@openclaw/diffs/dist/index.js). Set plugins.allow to explicit trusted ids.\n[agents/tool-policy] tool policy removed 4 tool(s) via tools.profile (coding): agents_list, gateway, nodes, tts\n[agent/embedded] tool-search: cataloged 25 tools behind compact prompt surface\n[tools] tool_call failed: Provide a command to start. raw_params={\"id\":\"exec\",\"args\":{\"background\":true}}\n[tools] tool_call failed: gateway closed (1006 abnormal closure (no close frame)): no close reason\nGateway target: ws://127.0.0.1:18789\nSource: local loopback\nConfig: /home/node/.openclaw/openclaw.json\nBind: lan\n\nPossible causes:\n- Gateway not yet ready to accept connections (retry after a moment)\n- TLS mismatch (connecting with ws:// to a wss:// gateway, or vice versa)\n- Gateway crashed or was terminated unexpectedly\nRun `openclaw doctor` for diagnostics. raw_params={\"id\":\"sessions_list\",\"args\":{\"context\":\"fork\"}}\n[agent/embedded] embedded run timeout: runId=712f43e5-8f8e-440d-8b0e-34115c6e816e sessionId=4dbe051d-08ec-49e2-8dda-9737db667c65 timeoutMs=300000\n[agent/embedded] embedded run failover decision: runId=712f43e5-8f8e-440d-8b0e-34115c6e816e stage=assistant decision=surface_error reason=timeout from=local/qwen3.5-0.8b profile=- rawError=Request was aborted\n"
+    }
+  ],
+  "aggregate": {
+    "total_wall_time_s": 301.657,
+    "avg_wall_time_s": 301.657,
+    "task_success_rate": 1.0,
+    "avg_tokens_per_sec": 10.09,
+    "avg_llm_rounds": 84.0,
+    "avg_tool_calls": 84.0
+  }
+}

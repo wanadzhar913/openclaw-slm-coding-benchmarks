@@ -9,7 +9,7 @@
         "baseUrl": "http://host.docker.internal:8080/v1",
         "apiKey": "local-key",
         "api": "openai-completions",
-        "timeoutSeconds": 300,
+        "timeoutSeconds": 180,
         "contextTokens": 131072,
         "maxTokens": 4096,
         "models": [
@@ -28,12 +28,14 @@
     }
   },
   "tools": {
-    "profile": "coding"
+    "profile": "coding",
+    "toolSearch": false
   },
   "agents": {
     "defaults": {
       "workspace": "/workspace",
       "skipBootstrap": true,
+      "reasoningDefault": "on",
       "model": {
         "primary": "local/qwen3.5-0.8b"
       },
@@ -45,7 +47,7 @@
           "alias": "QwenLocal"
         }
       },
-      "timeoutSeconds": 600,
+      "timeoutSeconds": 180,
       "skills": [
         "debugging-and-error-recovery",
         "incremental-implementation",
@@ -67,8 +69,9 @@
     }
   },
   "plugins": {
+    "allow": ["benchmark-verify"],
     "entries": {
-      "diffs": {
+      "benchmark-verify": {
         "enabled": true
       }
     }

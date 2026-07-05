@@ -19,6 +19,7 @@ GATEWAY_ENV_FILE = ROOT / "configs" / "openclaw.gateway.env"
 DEFAULT_GATEWAY_TOKEN = "local-dev-openclaw-token"
 DEFAULT_LOCAL_CONTEXT_TOKENS = 131_072
 DEFAULT_LOCAL_MAX_TOKENS = 4096
+MAX_AGENT_TIMEOUT_SECONDS = 300
 
 OPENAI_MODELS: dict[str, dict[str, Any]] = {
     "gpt-4o-mini": {
@@ -113,6 +114,7 @@ def build_openclaw_config(cfg: dict[str, Any], state_dir: Path) -> Path:
     timeout_seconds = int(
         openclaw_cfg.get("timeout_seconds", agent_cfg.get("timeout_seconds", 600))
     )
+    timeout_seconds = min(timeout_seconds, MAX_AGENT_TIMEOUT_SECONDS)
     skills = agent_cfg.get("skills", [])
 
     if (cfg.get("model") or {}).get("provider") == "openai":
@@ -147,11 +149,20 @@ def build_openclaw_config(cfg: dict[str, Any], state_dir: Path) -> Path:
                 "defaults": {
                     "workspace": "/workspace",
                     "model": {"primary": model_ref},
+                    "reasoningDefault": "on",
                     "timeoutSeconds": timeout_seconds,
                     "skills": skills,
+                    "sandbox": {"mode": "off"},
                     "compaction": {"notifyUser": True},
-                    "notifyUser": True
                 }
+            },
+            "plugins": {
+                "allow": ["benchmark-verify"],
+                "entries": {
+                    "benchmark-verify": {
+                        "enabled": True,
+                    },
+                },
             },
         }
     else:
@@ -207,11 +218,13 @@ def build_openclaw_config(cfg: dict[str, Any], state_dir: Path) -> Path:
             },
             "tools": {
                 "profile": "coding",
+                "toolSearch": False,
             },
             "agents": {
                 "defaults": {
                     "workspace": "/workspace",
                     "model": {"primary": model_ref},
+                    "reasoningDefault": "on",
                     "skipBootstrap": True,
                     "experimental": {"localModelLean": True},
                     "models": {model_ref: {"alias": "QwenLocal"}},
@@ -227,8 +240,9 @@ def build_openclaw_config(cfg: dict[str, Any], state_dir: Path) -> Path:
                 }
             },
             "plugins": {
+                "allow": ["benchmark-verify"],
                 "entries": {
-                    "diffs": {
+                    "benchmark-verify": {
                         "enabled": True,
                     },
                 },

@@ -1,0 +1,19 @@
+{
+  "name": "benchmark-verify",
+  "version": "0.1.0",
+  "description": "OpenClaw benchmark verification tool.",
+  "type": "module",
+  "files": [
+    "index.js",
+    "openclaw.plugin.json",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "openclaw": ">=2026.5.17"
+  },
+  "openclaw": {
+    "extensions": [
+      "./index.js"
+    ]
+  }
+}

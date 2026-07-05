@@ -1,0 +1,18 @@
+{
+  "id": "benchmark-verify",
+  "activation": {
+    "onStartup": true
+  },
+  "name": "Benchmark Verify",
+  "description": "Runs benchmark task success checks from TASK_CHECKS.json.",
+  "contracts": {
+    "tools": [
+      "benchmark_verify"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

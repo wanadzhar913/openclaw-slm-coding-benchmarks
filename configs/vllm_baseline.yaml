@@ -2,7 +2,7 @@ name: vllm_baseline
 description: "vLLM CPU backend with small Qwen instruct model"
 openclaw:
   model: local/qwen3.5-0.8b
-  timeout_seconds: 900
+  timeout_seconds: 300
 model:
   id: Qwen/Qwen3.5-0.8B
   served_model_name: qwen3.5-0.8b
@@ -28,10 +28,5 @@ server:
   host: 0.0.0.0
   port: 8080
 agent:
-  max_rounds: 8
-  system_prompt: |
-    You are a coding agent running inside a benchmark harness.
-    Use OpenClaw filesystem and shell tools to complete the task in TASK.md.
-    Think step by step, verify with shell commands, then stop with a brief summary.
-  temperature: 0.2
+  system_prompt: ""
   max_tokens: 768

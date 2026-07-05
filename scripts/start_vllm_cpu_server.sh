@@ -179,6 +179,10 @@ if [[ "${enforce_eager,,}" == "true" ]]; then
   server_args+=(--enforce-eager)
 fi
 
+echo "=================================================="
+echo "========== Starting vLLM CPU server... =========="
+echo "=================================================="
+echo
 echo "Starting vLLM CPU server in Docker"
 echo "  Image:                 ${VLLM_IMAGE}"
 echo "  Config:                ${CONFIG}"
@@ -207,5 +211,5 @@ echo "  HF cache:              ${HF_CACHE_DIR}"
 echo
 echo "docker ${docker_args[*]} ${VLLM_IMAGE} ${server_args[*]}"
 echo
-
 exec docker "${docker_args[@]}" "${VLLM_IMAGE}" "${server_args[@]}"
+echo

@@ -29,8 +29,9 @@
     }
   },
   "plugins": {
+    "allow": ["benchmark-verify"],
     "entries": {
-      "diffs": {
+      "benchmark-verify": {
         "enabled": true
       }
     }
