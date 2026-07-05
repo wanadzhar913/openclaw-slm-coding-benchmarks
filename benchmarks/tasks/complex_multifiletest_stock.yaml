@@ -1,8 +1,8 @@
 id: multifiletest_stock
 complexity: complex
 prompt: |
-    Stage the files you will be working on in the workspace.
     Please generate enough unit test cases for each python file in the stock project.
+    Test files should be named test_<file_name>.py.
     Ensure that the import path is correct, depending on whether the project is structured as a package.
     Make sure the tests can successfully compile. Make sure the tests have correct results.
     Try to achieve the highest coverage rate.
@@ -221,12 +221,12 @@ setup_files:
         return decorate
 success_checks:
   - type: file_exists
-    path: stock.py
+    path: test_stock.py
   - type: file_exists
-    path: structure.py
+    path: test_structure.py
   - type: file_exists
-    path: validate.py
+    path: test_validate.py
   - type: command_succeeds
     command: uv run pytest -q
   - type: command_succeeds
-    command: uv run pytest -q --cov=stock --cov=structure --cov=validate --cov-report=term-missing --cov-fail-under=1
+    command: uv run pytest -q --cov=test_stock --cov=test_structure --cov=test_validate --cov-report=term-missing --cov-fail-under=1

@@ -15,6 +15,7 @@ Some helpful resources I found along the way.
 - [`dtype` selection on vLLm [CPU]](https://docs.vllm.ai/en/stable/getting_started/installation/cpu/#which-dtype-should-be-used)
 - [llama.cpp Docker setup guide](https://github.com/ggml-org/llama.cpp/blob/master/docs/docker.md)
 - [llama.cpp on OpenVino](https://github.com/ggml-org/llama.cpp/blob/master/docs/backend/OPENVINO.md)
+- [llama.cpp server arguments](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md)
 - [Why we chose `K_M` over `K_S` quantization models](https://www.reddit.com/r/LocalLLaMA/comments/159nrh5/comment/jtguzmx/?utm_source=share&utm_medium=web3x&utm_name=web3xcss&utm_term=1&utm_content=share_button) - in `_S` (which stands for small), the models have **all their tensors quantized**, while that's not the case in `_M` (medium).
 - [VRAM formula: `VRAM-required​≈(8Parameter Count×Bits per Weight​)×1.25`*](https://medium.com/@ekansh.jain2011/squeezing-every-drop-of-performance-out-of-llama-cpp-the-practitioners-guide-to-local-ai-2bcc3663f06f)
 

@@ -1,0 +1,75 @@
+{
+  "profile": "openai_baseline__multifiletest_stock__complex",
+  "model_profile": "openai",
+  "description": "openai_baseline.yaml / multifiletest_stock (complex)",
+  "model_description": "OpenAI baseline - default verbose harness using gpt-4o-mini",
+  "executor": "openclaw-docker",
+  "timestamp": "2026-07-05T17:24:14.846718+00:00",
+  "config": "configs/openai_baseline.yaml",
+  "tasks": [
+    {
+      "profile": "openai_baseline__multifiletest_stock__complex",
+      "model_profile": "openai",
+      "config_stem": "openai_baseline",
+      "task_id": "multifiletest_stock",
+      "complexity": "complex",
+      "executor": "openclaw-docker",
+      "workspace_path": ".openclaw/openai/workspace/multifiletest_stock",
+      "wall_time_s": 300.212,
+      "llm_rounds": 98,
+      "tool_calls": 124,
+      "tool_failures": 1,
+      "tool_names": [
+        "exec",
+        "read",
+        "nodes",
+        "sessions_list",
+        "write",
+        "edit"
+      ],
+      "prompt_tokens": 38337,
+      "completion_tokens": 6757,
+      "total_tokens": 36971,
+      "tokens_per_sec": 22.51,
+      "agent_completed": false,
+      "agent_timed_out": true,
+      "timeout_phase": "provider",
+      "agent_error_kind": "",
+      "openclaw_exit_code": 0,
+      "checks_passed": false,
+      "task_success": false,
+      "stop_reason": "",
+      "final_assistant_text": "",
+      "execution_trace": null,
+      "check_details": [
+        "PASSED: file_exists",
+        "PASSED: file_exists",
+        "PASSED: file_exists",
+        "....F..F                                                                 [100%]\n=================================== FAILURES ===================================\n____________________ TestStructure.test_set_get_attributes _____________________\n\nself = <test_structure.TestStructure testMethod=test_set_",
+        "FAILED: command_succeeds {'type': 'command_succeeds', 'command': 'uv run pytest -q'}",
+        "....F..F                                                                 [100%]\n=================================== FAILURES ===================================\n____________________ TestStructure.test_set_get_attributes _____________________\n\nself = <test_structure.TestStructure testMethod=test_set_",
+        "FAILED: command_succeeds {'type': 'command_succeeds', 'command': 'uv run pytest -q --cov=stock --cov=structure --cov=validate --cov-report=term-missing --cov-fail-under=1'}"
+      ],
+      "transcript": [
+        {
+          "role": "assistant",
+          "content": "\u26a0\ufe0f \ud83d\udcdd Edit: `in /workspace/test_validate.py` failed"
+        },
+        {
+          "role": "assistant",
+          "content": "Request timed out before a response was generated. Please try again, or increase `agents.defaults.timeoutSeconds` in your config."
+        }
+      ],
+      "openclaw_stdout": "0,\n            \"schemaHash\": \"088cd2a3d3a47b251429ff7c56844cdedd1c45c3af0fa8bfaf7aa795766976bf\",\n            \"propertiesCount\": 4\n          },\n          {\n            \"name\": \"memory_get\",\n            \"summaryChars\": 239,\n            \"summaryHash\": \"bff1141a3da31a345c550337417efc9ace4da2909004606c727c59ca1a294495\",\n            \"schemaChars\": 241,\n            \"schemaHash\": \"78f5d58460a82f9104deebad2f1873a8cde05d1ce7328b3ba4da6e994653e70a\",\n            \"propertiesCount\": 4\n          },\n          {\n            \"name\": \"benchmark_verify\",\n            \"summaryChars\": 92,\n            \"summaryHash\": \"fbe06865da281442afe967da273c9217efc5763814ac027e8466f40b9449b318\",\n            \"schemaChars\": 176,\n            \"schemaHash\": \"9bbc39914e3c515c0658a1f6c164c48b9c64a4dc7f5cfafac94076f7a7c3a7fe\",\n            \"propertiesCount\": 1\n          }\n        ]\n      },\n      \"currentTurn\": {\n        \"promptChars\": 684,\n        \"runtimeContextChars\": 0\n      }\n    },\n    \"finalPromptText\": \"Stage the files you will be working on in the workspace.\\nPlease generate enough unit test cases for each python file in the stock project.\\nEnsure that the import path is correct, depending on whether the project is structured as a package.\\nMake sure the tests can successfully compile. Make sure the tests have correct results.\\nTry to achieve the highest coverage rate.\\n\\nBenchmark harness instruction:\\nFirst complete the task exactly as requested. Do not run verification before making the required changes. After the task-specific verification command succeeds, call benchmark_verify once. If benchmark_verify reports all checks passed, stop immediately with a concise final summary.\",\n    \"replayInvalid\": true,\n    \"livenessState\": \"working\",\n    \"timeoutPhase\": \"provider\",\n    \"providerStarted\": true,\n    \"toolSummary\": {\n      \"calls\": 124,\n      \"tools\": [\n        \"exec\",\n        \"read\",\n        \"nodes\",\n        \"sessions_list\",\n        \"write\",\n        \"edit\"\n      ],\n      \"failures\": 1\n    }\n  }\n}\n",
+      "openclaw_stderr": "lf.assertRaises(ValueError):\\n validator.check(\\\"dummy_value\\\") # cause ValueError\"}]}\n[tools] edit failed: Found 3 occurrences of the text in /workspace/test_validate.py. The text must be unique. Please provide more context to make it unique. raw_params={\"path\":\"/workspace/test_validate.py\",\"edits\":[{\"oldText\":\"with self.assertRaises(ValueError):\",\"newText\":\"with self.assertRaises(ValueError, msg=\\\"Should raise a ValueError for invalid input\\\"):\\n validator.check(\\\"invalid\\\") # cause ValueError\"}]}\n[tools] edit failed: Found 3 occurrences of the text in /workspace/test_validate.py. The text must be unique. Please provide more context to make it unique. raw_params={\"path\":\"/workspace/test_validate.py\",\"edits\":[{\"oldText\":\"with self.assertRaises(ValueError):\",\"newText\":\"with self.assertRaises(ValueError, msg=\\\"Invalid input raises ValueError\\\"):\\n validator.check(\\\"invalid\\\") # should raise ValueError\"}]}\n[tools] edit failed: Found 3 occurrences of the text in /workspace/test_validate.py. The text must be unique. Please provide more context to make it unique. raw_params={\"path\":\"/workspace/test_validate.py\",\"edits\":[{\"oldText\":\"with self.assertRaises(ValueError):\",\"newText\":\"with self.assertRaises(ValueError):\\n validator.check(\\\"invalid\\\") # Expecting ValueError\"}]}\n[agent/embedded] embedded run timeout: runId=909bf3b4-ad68-4701-8364-8d5a6052d16a sessionId=a1f795f7-05eb-41d1-bd02-4a691b6a584d timeoutMs=300000\n[provider-transport-fetch] [model-fetch] error provider=openai-chat api=openai-completions model=gpt-4o-mini elapsedMs=1229 name=AbortError code=number causeName=undefined causeCode=undefined message=This operation was aborted\n[agent/embedded] embedded abort settle timed out: runId=909bf3b4-ad68-4701-8364-8d5a6052d16a sessionId=a1f795f7-05eb-41d1-bd02-4a691b6a584d timeoutMs=2000\n[agent/embedded] embedded run failover decision: runId=909bf3b4-ad68-4701-8364-8d5a6052d16a stage=assistant decision=surface_error reason=timeout from=openai-chat/gpt-4o-mini profile=-\n"
+    }
+  ],
+  "aggregate": {
+    "total_wall_time_s": 300.212,
+    "avg_wall_time_s": 300.212,
+    "task_success_rate": 0.0,
+    "avg_tokens_per_sec": 22.51,
+    "avg_llm_rounds": 98.0,
+    "avg_tool_calls": 124.0
+  }
+}
