@@ -28,12 +28,16 @@ The recommended entry point is the Python orchestrator at [`src/run_openclaw_ben
 
 ## 3.1 Model profiles
 
-| Profile | Model backend | Config YAML | OpenClaw config |
+| Profile | Model backend | Profile YAML | OpenClaw config (written to `.openclaw/<profile>/openclaw.json`) |
 |---|---|---|---|
-| `llamacpp_gguf_q4` | llama.cpp (Q4) | `configs/llamacpp_gguf_q4.yaml` | `configs/openclaw.llamacpp.json` |
-| `llamacpp_gguf_q5` | llama.cpp (Q5) | `configs/llamacpp_gguf_q5.yaml` | `configs/openclaw.llamacpp.json` |
-| `llamacpp_gguf_q8` | llama.cpp (Q8) | `configs/llamacpp_gguf_q8.yaml` | `configs/openclaw.llamacpp.json` |
-| `openai` | OpenAI API | `configs/openai_baseline.yaml` | generated from YAML via `build_openclaw_config.py` |
+| `llamacpp_gguf_q4` | llama.cpp (Q4) | `configs/llamacpp_gguf_q4.yaml` | Generated from profile YAML via [`build_openclaw_config.py`](scripts/build_openclaw_config.py) |
+| `llamacpp_gguf_q5` | llama.cpp (Q5) | `configs/llamacpp_gguf_q5.yaml` | Generated from profile YAML via [`build_openclaw_config.py`](scripts/build_openclaw_config.py) |
+| `llamacpp_gguf_q8` | llama.cpp (Q8) | `configs/llamacpp_gguf_q8.yaml` | Generated from profile YAML via [`build_openclaw_config.py`](scripts/build_openclaw_config.py) |
+| `openai` | OpenAI API | `configs/openai_baseline.yaml` | Generated from profile YAML via [`build_openclaw_config.py`](scripts/build_openclaw_config.py) |
+
+The orchestrator and default `setup_openclaw_agent.sh` flow both pass the profile YAML above. The container reads the generated `.openclaw/<profile>/openclaw.json`, not the YAML directly.
+
+Optional override: pass a hand-maintained OpenClaw JSON as the second argument to setup (e.g. [`configs/openclaw.llamacpp.json`](configs/openclaw.llamacpp.json)) to skip the Python builder and use that file as the base instead.
 
 For llama.cpp profiles, download the GGUF model first if needed:
 
@@ -45,7 +49,7 @@ For the `openai` profile, set `OPENAI_API_KEY` in `.env`.
 
 ## 3.2 Run with the orchestrator
 
-Run all tasks for a profile:
+Ensure your Docker/Docker Desktop is accessible. Run all tasks for a profile:
 
 ```bash
 # Local llama.cpp (Q4 example)
@@ -88,7 +92,7 @@ After a run:
   - Example: `benchmarks/results/llamacpp_gguf_q4__simple_hello__simple.json`
   - Full-profile runs use `benchmarks/results/<config_stem>__all_tasks.json`
 - **Task workspaces:** `.openclaw/<profile>/workspace/<task_id>/`
-  - Contains `TASK.md`, `AGENTS.md`, `TOOLS.md`, and any files created by the agent
+  - Contains `TASK.md`, `AGENTS.md`, `TOOLS.md`, `PLAN.template.md`, and any files created by the agent (including `PLAN.md`)
   - Example: `.openclaw/llamacpp_gguf_q4/workspace/simple_hello/hello.py`
 
 Available benchmark tasks:
@@ -114,17 +118,26 @@ bash scripts/start_llama_cpp_server.sh configs/llamacpp_gguf_q4.yaml
 
 # Stop the server
 docker stop llama-cpp-server
+docker rm llama-cpp-server
 ```
+
+See [§4.0 Teardown](#40-teardown) for stopping all services together.
 
 ### Start OpenClaw
 
 ```bash
-# llama.cpp + OpenClaw (Q8 example)
+# llama.cpp + OpenClaw (Q8 example; profile YAML is the default second arg)
 bash scripts/start_llama_cpp_server.sh configs/llamacpp_gguf_q8.yaml
-bash scripts/setup_openclaw_agent.sh llamacpp_gguf_q8 configs/openclaw.llamacpp.json
+bash scripts/setup_openclaw_agent.sh llamacpp_gguf_q8
 
 # OpenAI baseline
-bash scripts/setup_openclaw_agent.sh openai configs/openai_baseline.yaml
+bash scripts/setup_openclaw_agent.sh openai
+```
+
+To use the static llama.cpp OpenClaw template instead of the generated config:
+
+```bash
+bash scripts/setup_openclaw_agent.sh llamacpp_gguf_q8 configs/openclaw.llamacpp.json
 ```
 
 Setup writes config and state under `.openclaw/<profile>/`, mounts `.openclaw/<profile>/workspace` as `/workspace` in the container, and for non-OpenAI profiles copies `configs/AGENTS.md` and `configs/TOOLS.md` into the workspace. On success, the script prints the Control UI dashboard URL (with token) and WebSocket endpoint.
@@ -135,14 +148,7 @@ Reprint the dashboard URL and token later:
 bash scripts/print_openclaw_gateway_token.sh llamacpp_gguf_q8
 ```
 
-Stop the gateway:
-
-```bash
-# Use the same profile name as setup (llamacpp_gguf_q4, llamacpp_gguf_q5, llamacpp_gguf_q8, or openai)
-bash scripts/teardown_openclaw_agent.sh llamacpp_gguf_q4
-```
-
-If the local `openclaw/` compose checkout is missing, teardown falls back to stopping any running `openclaw-*` Docker containers directly.
+See [§4.0 Teardown](#40-teardown) to stop OpenClaw, llama.cpp, or vLLM when you are done.
 
 ### Start the vLLM server
 
@@ -155,3 +161,57 @@ Then run:
 ```bash
 bash scripts/start_vllm_cpu_server.sh configs/vllm_w4a16_autoround_gptq.yaml
 ```
+
+# 4.0 Teardown
+
+Stop services when you are finished benchmarking or debugging. The orchestrator stops llama.cpp automatically if it started that server for a run; manually started services need to be stopped yourself.
+
+## Stop OpenClaw gateway
+
+Use the same profile name you passed to `setup_openclaw_agent.sh`:
+
+```bash
+# llama.cpp profiles: llamacpp_gguf_q4, llamacpp_gguf_q5, llamacpp_gguf_q8
+bash scripts/teardown_openclaw_agent.sh llamacpp_gguf_q4
+
+# OpenAI baseline
+bash scripts/teardown_openclaw_agent.sh openai
+```
+
+[`scripts/teardown_openclaw_agent.sh`](scripts/teardown_openclaw_agent.sh) runs `docker compose down --remove-orphans` in the local `openclaw/` checkout when compose files are present. If that directory is missing, it falls back to stopping and removing any running containers whose names match `openclaw-*`.
+
+This stops the gateway stack only. It does not remove `.openclaw/<profile>/` state on the host.
+
+## Stop llama.cpp server
+
+If you started llama.cpp manually (or left it running after `--skip-setup`):
+
+```bash
+docker stop llama-cpp-server
+docker rm llama-cpp-server
+```
+
+Or in one step:
+
+```bash
+docker rm -f llama-cpp-server
+```
+
+The container name defaults to `llama-cpp-server` (`LLAMA_CPP_CONTAINER_NAME` overrides it in `start_llama_cpp_server.sh`).
+
+## Stop vLLM server
+
+If you started a vLLM CPU server:
+
+```bash
+docker stop vllm-cpu-server
+docker rm vllm-cpu-server
+```
+
+Or:
+
+```bash
+docker rm -f vllm-cpu-server
+```
+
+The container name defaults to `vllm-cpu-server` (`VLLM_CONTAINER_NAME` overrides it in `start_vllm_cpu_server.sh`).

@@ -7,7 +7,8 @@ OPENCLAW_DIR="${ROOT}/openclaw"
 BENCHMARK_VERIFY_PLUGIN_SOURCE="${ROOT}/plugins/benchmark-verify"
 OPENCLAW_COMMIT="40d4e321105a860880657891e3a43920485dabc5"
 OPENCLAW_REPO="https://github.com/openclaw/openclaw.git"
-OPENCLAW_IMAGE="${OPENCLAW_IMAGE:-alpine/openclaw:2026.6.9}"
+OPENCLAW_BENCHMARK_IMAGE="${OPENCLAW_BENCHMARK_IMAGE:-openclaw-benchmark:2026.6.9}"
+OPENCLAW_IMAGE="${OPENCLAW_IMAGE:-${OPENCLAW_BENCHMARK_IMAGE}}"
 OPENCLAW_GATEWAY_PORT="${OPENCLAW_GATEWAY_PORT:-18789}"
 PROFILE="${1:-openai}"
 CONFIG_ARG="${2:-}"
@@ -48,6 +49,10 @@ export OPENCLAW_EXTRA_MOUNTS="${OPENCLAW_WORKSPACE_DIR}:/workspace:rw"
 export OPENCLAW_DISABLE_BONJOUR="${OPENCLAW_DISABLE_BONJOUR:-1}"
 export OPENCLAW_GATEWAY_BIND="${OPENCLAW_GATEWAY_BIND:-lan}"
 OPENCLAW_GATEWAY_ENV="${ROOT}/configs/openclaw.gateway.env"
+
+ensure_openclaw_image() {
+  OPENCLAW_IMAGE="${OPENCLAW_IMAGE}" "${ROOT}/scripts/ensure_openclaw_image.sh"
+}
 
 ensure_openclaw_source() {
   if [[ ! -f "${OPENCLAW_DIR}/docker-compose.yml" ]]; then
@@ -212,6 +217,7 @@ echo "=================================================="
 echo
 
 ensure_openclaw_source
+ensure_openclaw_image
 patch_docker_compose
 write_extra_compose
 ensure_gateway_token
@@ -226,8 +232,10 @@ compose_args
 
 export OPENCLAW_IMAGE
 echo "Non-interactive standby startup (no onboarding, no dashboard prompts)"
-echo "Pulling image: ${OPENCLAW_IMAGE}"
-docker compose "${COMPOSE_ARGS[@]}" pull openclaw-gateway openclaw-cli
+if [[ "${OPENCLAW_IMAGE}" != "${OPENCLAW_BENCHMARK_IMAGE}" ]]; then
+  echo "Pulling image: ${OPENCLAW_IMAGE}"
+  docker compose "${COMPOSE_ARGS[@]}" pull openclaw-gateway openclaw-cli
+fi
 
 echo "Starting gateway (profile: ${PROFILE})..."
 docker compose "${COMPOSE_ARGS[@]}" up -d --no-build --force-recreate openclaw-gateway
@@ -235,7 +243,7 @@ docker compose "${COMPOSE_ARGS[@]}" up -d --no-build --force-recreate openclaw-g
 wait_for_gateway "http://127.0.0.1:18789/healthz" "is running" 60 2
 wait_for_gateway "http://127.0.0.1:18789/readyz" "is ready" 60 2
 
-# Run the post-install script to install coding utilities
+# Install benchmark verify plugin into the running gateway container.
 "${ROOT}/scripts/post_openclaw_install.sh"
 
 echo "Restarting gateway to load installed plugins..."

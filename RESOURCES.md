@@ -8,6 +8,7 @@ Some helpful resources I found along the way.
 - [OpenClaw 🦞 Tool plugins](https://docs.openclaw.ai/plugins/tool-plugins)
 - [Bug: Infinite Tool Call Loops @ GitHub Issue](https://github.com/openclaw/openclaw/issues/9912)
 - [Configuration — agents](https://docs.openclaw.ai/gateway/config-agents/)
+- [Installing extra python packages](hhttps://docs.openclaw.ai/install/docker/#environment-variables)
 
 ## Serving Engines
 - [vLLM [CPU]](https://docs.vllm.ai/en/stable/getting_started/installation/cpu/#pre-built-images)

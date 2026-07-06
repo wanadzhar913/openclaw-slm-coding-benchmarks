@@ -230,7 +230,6 @@ def build_openclaw_config(cfg: dict[str, Any], state_dir: Path) -> Path:
                     "models": {model_ref: {"alias": "QwenLocal"}},
                     "timeoutSeconds": timeout_seconds,
                     "compaction": {"notifyUser": True},
-                    "experimental": {"localModelLean": True},
                     "skills": skills,
                 }
             },

@@ -30,9 +30,11 @@ from utils.server import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-OPENCLAW_IMAGE = os.environ.get("OPENCLAW_IMAGE", "alpine/openclaw:2026.6.9")
+OPENCLAW_IMAGE = os.environ.get("OPENCLAW_IMAGE", "openclaw-benchmark:2026.6.9")
+OPENCLAW_ENSURE_IMAGE_SCRIPT = ROOT / "scripts" / "ensure_openclaw_image.sh"
 AGENTS_TEMPLATE = ROOT / "configs" / "AGENTS.md"
 TOOLS_TEMPLATE = ROOT / "configs" / "TOOLS.md"
+PLAN_TEMPLATE = ROOT / "configs" / "PLAN.template.md"
 LLAMA_START_SCRIPT = ROOT / "scripts" / "start_llama_cpp_server.sh"
 OPENCLAW_SETUP_SCRIPT = ROOT / "scripts" / "setup_openclaw_agent.sh"
 MAX_AGENT_TIMEOUT_SECONDS = 300
@@ -89,6 +91,26 @@ def ensure_local_model_server(cfg: dict[str, Any], config_path: Path) -> subproc
                 raise RuntimeError(f"{exc}\nllama.cpp output:\n{tail}") from exc
         raise
     return proc
+
+
+def ensure_openclaw_image() -> None:
+    ensure_docker_available()
+    proc = subprocess.run(
+        ["docker", "image", "inspect", OPENCLAW_IMAGE],
+        capture_output=True,
+    )
+    if proc.returncode == 0:
+        return
+    if not OPENCLAW_ENSURE_IMAGE_SCRIPT.is_file():
+        raise RuntimeError(f"Missing image ensure script: {OPENCLAW_ENSURE_IMAGE_SCRIPT}")
+    env = os.environ.copy()
+    env["OPENCLAW_IMAGE"] = OPENCLAW_IMAGE
+    subprocess.run(
+        ["bash", str(OPENCLAW_ENSURE_IMAGE_SCRIPT)],
+        check=True,
+        cwd=ROOT,
+        env=env,
+    )
 
 
 def ensure_openclaw_gateway(
@@ -163,16 +185,22 @@ def prepare_workspace(workspace: Path, task: dict[str, Any], agent_cfg: dict[str
     if TOOLS_TEMPLATE.exists():
         shutil.copy2(TOOLS_TEMPLATE, workspace / "TOOLS.md")
 
+    complexity = str(task.get("complexity", "unknown")).lower()
     task_prompt = str(task["prompt"]).strip()
     task_prompt = (
+        f"Task complexity: {complexity}\n\n"
         f"{task_prompt}\n\n"
         "Benchmark harness instruction:\n"
+        "Before any file edit, write /workspace/PLAN.md from /workspace/PLAN.template.md.\n"
         "First complete the task exactly as requested. Do not run verification before "
         "making the required changes. After the task-specific verification command "
         "succeeds, call benchmark_verify once. If benchmark_verify reports all checks "
         "passed, stop immediately with a concise final summary.\n"
     )
     (workspace / "TASK.md").write_text(task_prompt, encoding="utf-8")
+
+    if PLAN_TEMPLATE.exists():
+        shutil.copy2(PLAN_TEMPLATE, workspace / "PLAN.template.md")
     checks_payload = {
         "task_id": task.get("id"),
         "success_checks": task.get("success_checks", []),
@@ -447,6 +475,8 @@ def run_openclaw_task(
         api_key_env = cfg["model"].get("api_key_env", "OPENAI_API_KEY")
         if not os.environ.get(api_key_env):
             raise RuntimeError(f"Missing {api_key_env}; add it to .env or export it.")
+
+    ensure_openclaw_image()
 
     docker_cmd = [
         "docker",

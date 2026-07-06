@@ -1,0 +1,79 @@
+{
+  "profile": "openai_baseline__complex_refactor__high",
+  "model_profile": "openai",
+  "description": "openai_baseline.yaml / complex_refactor (high)",
+  "model_description": "OpenAI baseline - default verbose harness using gpt-4o-mini",
+  "executor": "openclaw-docker",
+  "timestamp": "2026-07-06T16:59:00.137447+00:00",
+  "config": "configs/openai_baseline.yaml",
+  "tasks": [
+    {
+      "profile": "openai_baseline__complex_refactor__high",
+      "model_profile": "openai",
+      "config_stem": "openai_baseline",
+      "task_id": "complex_refactor",
+      "complexity": "high",
+      "executor": "openclaw-docker",
+      "workspace_path": ".openclaw/openai/workspace/complex_refactor",
+      "wall_time_s": 46.739,
+      "llm_rounds": 8,
+      "tool_calls": 9,
+      "tool_failures": 0,
+      "tool_names": [
+        "read",
+        "write",
+        "edit",
+        "exec",
+        "benchmark_verify"
+      ],
+      "prompt_tokens": 15251,
+      "completion_tokens": 821,
+      "total_tokens": 15615,
+      "tokens_per_sec": 17.57,
+      "agent_completed": true,
+      "agent_timed_out": false,
+      "timeout_phase": "",
+      "agent_error_kind": "",
+      "openclaw_exit_code": 0,
+      "checks_passed": true,
+      "task_success": true,
+      "stop_reason": "stop",
+      "final_assistant_text": "The task has been successfully completed. Here's a summary of the changes made:\n\n1. **Refactored the function in `buggy.py`**:\n   - Handled empty input and non-numeric values safely.\n   - Returned 0 for invalid inputs instead of crashing.\n\n2. **Added unit tests in `test_buggy.py`**:\n   - Included tests for valid numbers, handling of non-numeric inputs, and empty input cases.\n\n3. **Ran the tests**: \n   - All tests passed successfully.\n\nFinal confirmation: **All benchmark checks passed.**",
+      "execution_trace": {
+        "winnerProvider": "openai-chat",
+        "winnerModel": "gpt-4o-mini",
+        "attempts": [
+          {
+            "provider": "openai-chat",
+            "model": "gpt-4o-mini",
+            "result": "success",
+            "stage": "assistant"
+          }
+        ],
+        "fallbackUsed": false,
+        "runner": "embedded"
+      },
+      "check_details": [
+        "PASSED: file_exists",
+        "PASSED: command_succeeds",
+        "PASSED: command_succeeds"
+      ],
+      "transcript": [
+        {
+          "role": "assistant",
+          "content": "The task has been successfully completed. Here's a summary of the changes made:\n\n1. **Refactored the function in `buggy.py`**:\n   - Handled empty input and non-numeric values safely.\n   - Returned 0 for invalid inputs instead of crashing.\n\n2. **Added unit tests in `test_buggy.py`**:\n   - Included tests for valid numbers, handling of non-numeric inputs, and empty input cases.\n\n3. **Ran the tests**: \n   - All tests passed successfully.\n\nFinal confirmation: **All benchmark checks passed.**"
+        }
+      ],
+      "openclaw_stdout": "sk-specific verification command succeeds, call benchmark_verify once. If benchmark_verify reports all checks passed, stop immediately with a concise final summary.\",\n    \"finalAssistantVisibleText\": \"The task has been successfully completed. Here's a summary of the changes made:\\n\\n1. **Refactored the function in `buggy.py`**:\\n   - Handled empty input and non-numeric values safely.\\n   - Returned 0 for invalid inputs instead of crashing.\\n\\n2. **Added unit tests in `test_buggy.py`**:\\n   - Included tests for valid numbers, handling of non-numeric inputs, and empty input cases.\\n\\n3. **Ran the tests**: \\n   - All tests passed successfully.\\n\\nFinal confirmation: **All benchmark checks passed.**\",\n    \"finalAssistantRawText\": \"The task has been successfully completed. Here's a summary of the changes made:\\n\\n1. **Refactored the function in `buggy.py`**:\\n   - Handled empty input and non-numeric values safely.\\n   - Returned 0 for invalid inputs instead of crashing.\\n\\n2. **Added unit tests in `test_buggy.py`**:\\n   - Included tests for valid numbers, handling of non-numeric inputs, and empty input cases.\\n\\n3. **Ran the tests**: \\n   - All tests passed successfully.\\n\\nFinal confirmation: **All benchmark checks passed.**\",\n    \"replayInvalid\": true,\n    \"livenessState\": \"working\",\n    \"stopReason\": \"stop\",\n    \"executionTrace\": {\n      \"winnerProvider\": \"openai-chat\",\n      \"winnerModel\": \"gpt-4o-mini\",\n      \"attempts\": [\n        {\n          \"provider\": \"openai-chat\",\n          \"model\": \"gpt-4o-mini\",\n          \"result\": \"success\",\n          \"stage\": \"assistant\"\n        }\n      ],\n      \"fallbackUsed\": false,\n      \"runner\": \"embedded\"\n    },\n    \"requestShaping\": {\n      \"thinking\": \"off\"\n    },\n    \"toolSummary\": {\n      \"calls\": 9,\n      \"tools\": [\n        \"read\",\n        \"write\",\n        \"edit\",\n        \"exec\",\n        \"benchmark_verify\"\n      ],\n      \"failures\": 0\n    },\n    \"completion\": {\n      \"stopReason\": \"stop\",\n      \"finishReason\": \"stop\"\n    }\n  }\n}\n",
+      "openclaw_stderr": "[tools] read failed: ENOENT: no such file or directory, access '/workspace/test_buggy.py' raw_params={\"path\":\"/workspace/test_buggy.py\"}\n[agent] run 92fea195-ae0c-4cb0-b19a-f3035e6ebd50 ended with stopReason=stop\n"
+    }
+  ],
+  "aggregate": {
+    "total_wall_time_s": 46.739,
+    "avg_wall_time_s": 46.739,
+    "task_success_rate": 1.0,
+    "avg_tokens_per_sec": 17.57,
+    "avg_llm_rounds": 8.0,
+    "avg_tool_calls": 9.0
+  }
+}

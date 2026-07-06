@@ -3,7 +3,7 @@ original_dataset_id: HumanEval/77
 complexity: medium
 entry_point: iscube
 prompt: |
-  Implement iscube in iscube.py. The file is already staged with test cases.
+  Implement & complete the function iscube in iscube.py. The file is already staged with test cases.
   Run `python3 iscube.py` to verify your solution passes all checks.
 setup_files:
   iscube.py: |

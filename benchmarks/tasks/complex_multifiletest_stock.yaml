@@ -6,6 +6,7 @@ prompt: |
     Ensure that the import path is correct, depending on whether the project is structured as a package.
     Make sure the tests can successfully compile. Make sure the tests have correct results.
     Try to achieve the highest coverage rate.
+    Run: pytest test_stock.py test_structure.py test_validate.py
 setup_files:
   stock.py: |
     from structure import Structure
@@ -227,6 +228,6 @@ success_checks:
   - type: file_exists
     path: test_validate.py
   - type: command_succeeds
-    command: uv run pytest -q
+    command: pytest
   - type: command_succeeds
-    command: uv run pytest -q --cov=test_stock --cov=test_structure --cov=test_validate --cov-report=term-missing --cov-fail-under=1
+    command: pytest --cov=test_stock --cov=test_structure --cov=test_validate --cov-report=term-missing --cov-fail-under=1
