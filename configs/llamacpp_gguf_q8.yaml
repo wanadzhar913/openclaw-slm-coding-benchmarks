@@ -11,6 +11,7 @@ model:
   use_mmap: true
   use_mlock: false
   gpu_layers: 0
+  kv_cache_type: null
 server:
   host: 0.0.0.0
   port: 8080

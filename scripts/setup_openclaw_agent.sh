@@ -13,32 +13,36 @@ OPENCLAW_GATEWAY_PORT="${OPENCLAW_GATEWAY_PORT:-18789}"
 PROFILE="${1:-openai}"
 CONFIG_ARG="${2:-}"
 
-case "${PROFILE}" in
-  llamacpp_gguf_q4)
-    CONFIG_SOURCE="${CONFIG_ARG:-${ROOT}/configs/llamacpp_gguf_q4.yaml}"
-    ;;
-  llamacpp_gguf_q5)
-    CONFIG_SOURCE="${CONFIG_ARG:-${ROOT}/configs/llamacpp_gguf_q5.yaml}"
-    ;;
-  llamacpp_gguf_q8)
-    CONFIG_SOURCE="${CONFIG_ARG:-${ROOT}/configs/llamacpp_gguf_q8.yaml}"
-    ;;
-  openai)
-    CONFIG_SOURCE="${CONFIG_ARG:-${ROOT}/configs/openai_baseline.yaml}"
-    ;;
-  *)
-    echo "Usage: $0 [llamacpp_gguf_q4|llamacpp_gguf_q5|llamacpp_gguf_q8|openai] [config.yaml|config.json]"
-    exit 1
-    ;;
-esac
+resolve_config_source() {
+  if [[ -n "${CONFIG_ARG}" ]]; then
+    if [[ "${CONFIG_ARG}" = /* ]]; then
+      CONFIG_SOURCE="${CONFIG_ARG}"
+    else
+      CONFIG_SOURCE="${ROOT}/${CONFIG_ARG#./}"
+    fi
+    return 0
+  fi
 
-if [[ -n "${CONFIG_ARG}" && ! -f "${CONFIG_ARG}" ]]; then
-  echo "Config not found: ${CONFIG_ARG}"
+  if [[ -f "${ROOT}/configs/${PROFILE}.yaml" ]]; then
+    CONFIG_SOURCE="${ROOT}/configs/${PROFILE}.yaml"
+    return 0
+  fi
+
+  if [[ "${PROFILE}" == "openai" && -f "${ROOT}/configs/openai_baseline.yaml" ]]; then
+    CONFIG_SOURCE="${ROOT}/configs/openai_baseline.yaml"
+    return 0
+  fi
+
+  echo "Usage: $0 <profile> [config.yaml|config.json]" >&2
+  echo "Config not found for profile '${PROFILE}'." >&2
+  echo "Expected ${ROOT}/configs/${PROFILE}.yaml or pass a config path as the second argument." >&2
   exit 1
-fi
+}
+
+resolve_config_source
 
 if [[ ! -f "${CONFIG_SOURCE}" ]]; then
-  echo "Config not found: ${CONFIG_SOURCE}"
+  echo "Config not found: ${CONFIG_SOURCE}" >&2
   exit 1
 fi
 

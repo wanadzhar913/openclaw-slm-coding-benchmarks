@@ -34,7 +34,6 @@ OPENCLAW_IMAGE = os.environ.get("OPENCLAW_IMAGE", "openclaw-benchmark:2026.6.9")
 OPENCLAW_ENSURE_IMAGE_SCRIPT = ROOT / "scripts" / "ensure_openclaw_image.sh"
 AGENTS_TEMPLATE = ROOT / "configs" / "AGENTS.md"
 TOOLS_TEMPLATE = ROOT / "configs" / "TOOLS.md"
-PLAN_TEMPLATE = ROOT / "configs" / "PLAN.template.md"
 LLAMA_START_SCRIPT = ROOT / "scripts" / "start_llama_cpp_server.sh"
 OPENCLAW_SETUP_SCRIPT = ROOT / "scripts" / "setup_openclaw_agent.sh"
 MAX_AGENT_TIMEOUT_SECONDS = 300
@@ -191,7 +190,6 @@ def prepare_workspace(workspace: Path, task: dict[str, Any], agent_cfg: dict[str
         f"Task complexity: {complexity}\n\n"
         f"{task_prompt}\n\n"
         "Benchmark harness instruction:\n"
-        "Before any file edit, write /workspace/PLAN.md from /workspace/PLAN.template.md.\n"
         "First complete the task exactly as requested. Do not run verification before "
         "making the required changes. After the task-specific verification command "
         "succeeds, call benchmark_verify once. If benchmark_verify reports all checks "
@@ -199,8 +197,6 @@ def prepare_workspace(workspace: Path, task: dict[str, Any], agent_cfg: dict[str
     )
     (workspace / "TASK.md").write_text(task_prompt, encoding="utf-8")
 
-    if PLAN_TEMPLATE.exists():
-        shutil.copy2(PLAN_TEMPLATE, workspace / "PLAN.template.md")
     checks_payload = {
         "task_id": task.get("id"),
         "success_checks": task.get("success_checks", []),
@@ -572,9 +568,12 @@ def run_openclaw_task(
     )
 
 
-def run_checks(workspace: Path, checks: list[dict[str, Any]]) -> tuple[bool, list[str]]:
+def run_checks(
+    workspace: Path, checks: list[dict[str, Any]]
+) -> tuple[bool, list[str], int, int]:
     details: list[str] = []
     ok = True
+    passed_count = 0
     for check in checks:
         ctype = check["type"]
         try:
@@ -611,6 +610,7 @@ def run_checks(workspace: Path, checks: list[dict[str, Any]]) -> tuple[bool, lis
                 details.append(f"Unknown check type: {ctype}")
 
             if passed:
+                passed_count += 1
                 details.append(f"PASSED: {ctype}")
             else:
                 ok = False
@@ -618,7 +618,7 @@ def run_checks(workspace: Path, checks: list[dict[str, Any]]) -> tuple[bool, lis
         except Exception as exc:  # noqa: BLE001
             ok = False
             details.append(f"ERROR {ctype}: {exc}")
-    return ok, details
+    return ok, details, len(checks), passed_count
 
 
 def task_sort_key(path: Path) -> tuple[int, str]:
@@ -708,7 +708,9 @@ def run_profile(
                 task_id=task_id,
                 profile=profile,
             )
-            success, check_details = run_checks(workspace, task.get("success_checks", []))
+            success, check_details, checks_total, checks_passed_count = run_checks(
+                workspace, task.get("success_checks", [])
+            )
             tps = (
                 round(metrics.completion_tokens / metrics.wall_time_s, 2)
                 if metrics.wall_time_s > 0 and metrics.completion_tokens
@@ -743,6 +745,12 @@ def run_profile(
                 "agent_error_kind": metrics.error_kind,
                 "openclaw_exit_code": metrics.exit_code,
                 "checks_passed": success,
+                "checks_total": checks_total,
+                "checks_passed_count": checks_passed_count,
+                "check_success_rate": round(
+                    checks_passed_count / max(checks_total, 1),
+                    3,
+                ),
                 "task_success": task_success,
                 "stop_reason": metrics.stop_reason,
                 "final_assistant_text": metrics.final_assistant_text,
@@ -791,6 +799,13 @@ def run_profile(
             ),
             "task_success_rate": round(
                 sum(1 for item in run_results if item["task_success"]) / max(len(run_results), 1),
+                3,
+            ),
+            "total_checks": sum(item["checks_total"] for item in run_results),
+            "total_checks_passed": sum(item["checks_passed_count"] for item in run_results),
+            "check_success_rate": round(
+                sum(item["checks_passed_count"] for item in run_results)
+                / max(sum(item["checks_total"] for item in run_results), 1),
                 3,
             ),
             "avg_tokens_per_sec": round(

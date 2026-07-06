@@ -92,7 +92,7 @@ After a run:
   - Example: `benchmarks/results/llamacpp_gguf_q4__simple_hello__simple.json`
   - Full-profile runs use `benchmarks/results/<config_stem>__all_tasks.json`
 - **Task workspaces:** `.openclaw/<profile>/workspace/<task_id>/`
-  - Contains `TASK.md`, `AGENTS.md`, `TOOLS.md`, `PLAN.template.md`, and any files created by the agent (including `PLAN.md`)
+  - Contains `TASK.md`, `AGENTS.md`, `TOOLS.md`, and any files created by the agent
   - Example: `.openclaw/llamacpp_gguf_q4/workspace/simple_hello/hello.py`
 
 Available benchmark tasks:

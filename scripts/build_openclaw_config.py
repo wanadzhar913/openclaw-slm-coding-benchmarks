@@ -210,10 +210,6 @@ def build_openclaw_config(cfg: dict[str, Any], state_dir: Path) -> Path:
                             }
                         ],
                     },
-                    "compat": {
-                        "supportsTools": True,
-                        "requiresStringContent": True,
-                    }
                 },
             },
             "tools": {

@@ -230,4 +230,4 @@ success_checks:
   - type: command_succeeds
     command: pytest
   - type: command_succeeds
-    command: pytest --cov=test_stock --cov=test_structure --cov=test_validate --cov-report=term-missing --cov-fail-under=1
+    command: pytest --cov=test_stock --cov=test_structure --cov=test_validate --cov-report=term-missing --cov-fail-under=30

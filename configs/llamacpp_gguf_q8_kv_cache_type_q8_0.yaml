@@ -1,0 +1,20 @@
+name: llamacpp_gguf_q8_kv_cache_type_q8_0
+description: "Q8_0 quantization, kv_cache_type=q8_0"
+openclaw:
+  model: local/qwen3.5-0.8b
+  timeout_seconds: 300
+model:
+  path: models/Qwen3.5-0.8B-Q8_0.gguf
+  n_ctx: 131072
+  n_threads: 4
+  n_batch: 512
+  use_mmap: true
+  use_mlock: false
+  gpu_layers: 0
+  kv_cache_type: q8_0
+server:
+  host: 0.0.0.0
+  port: 8080
+agent:
+  system_prompt: ""
+  max_tokens: 4096
