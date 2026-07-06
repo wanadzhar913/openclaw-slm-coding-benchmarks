@@ -30,6 +30,7 @@ Some helpful resources I found along the way.
 - [Prompting 101 | Code w/ Claude](https://youtu.be/ysPbXH0LpIE?si=ZQPzL66alI0m09Um)
 
 ## Miscellaneous
+- [KV Cache Refresher](https://medium.com/@saad.ahmed1926q/kv-cache-explained-intuitively-2b425a36dfc7)
 - [Production-grade engineering skills for AI coding agents @ addyosmani](https://github.com/addyosmani/agent-skills/tree/main)
 - [PyTest skill from Microsoft's debugpy](https://github.com/microsoft/debugpy/blob/main/.claude/skills/pytest/SKILL.md)
 - [A curated list of awesome MDC files for Cursor projects.](https://github.com/benallfree/awesome-mdc/tree/main/rules)
