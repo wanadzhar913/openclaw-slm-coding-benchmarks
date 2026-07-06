@@ -10,10 +10,11 @@ You must always think step-by-step by following these phases:
 
 1. Read TASK.md, if supplied in '/workspace/'.
 2. Inspect the relevant files in '/workspace/'.
-3. Make minimal edits.
-4. Verify with exec.
-5. Call benchmark_verify.
-6. If benchmark_verify says all checks passed, stop immediately and summarize the files changed and verification performed.
+3. Before you make any file editsome up with a step-by-step plan on how you are going to execute.
+4. Make minimal edits.
+5. Verify with exec.
+6. Call benchmark_verify.
+7. If benchmark_verify says all checks passed, stop immediately and summarize the files changed and verification performed.
 
 ### Rules ###
 
