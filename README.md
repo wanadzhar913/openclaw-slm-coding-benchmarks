@@ -2,15 +2,17 @@
 
 This repo benchmarks coding agents running through [OpenClaw](https://docs.openclaw.ai/) against a fixed set of tasks. Local runs use `llama.cpp` to serve `Qwen3.5-0.8B` GGUF models on CPU; an OpenAI `gpt-4o-mini` profile serves as a reference baseline.
 
-The goal is to measure how serving and runtime settings affect agent outcomes, not just raw inference speed. Each profile runs the same five tasks, records wall time, token usage, tool calls, LLM rounds, and pass/fail checks, then writes results to [`benchmarks/results/`](benchmarks/results/). Methodology, tuning iterations, and findings are in [`WRITEUP.md`](WRITEUP.md); analysis notebooks live in [`notebooks/`](notebooks/). All the resources I used to prep for this endeavour can be found in [`RESOURCES.md`](RESOURCES.md).
+The goal is to **measure how serving and runtime settings affect agent outcomes, not just raw inference speed.** Each profile runs the same five tasks, records wall time, token usage, tool calls, LLM rounds, and pass/fail checks, then writes results to [`benchmarks/results/`](benchmarks/results/). 
 
 # 2.0 TLDR
 
-- Here's the [writeup](WRITEUP.md).
+- Here's the [writeup](WRITEUP.md) for findings, methodology and tuning iterations.
 - How to run the project: Start with [3.0 Setup](#30-setup) to install dependencies, then [4.0 Run Benchmarks](#40-run-benchmarks) to execute a profile.
 - Configuration Files are found [here](configs/).
 - Scripts for optimization iteration are found [here](/src/run_openclaw_benchmark.py).
 - Raw performance logs are found [here](benchmarks/results/).
+- Analysis notebooks live in [`notebooks/`](notebooks/) and all the resources I used to prep for this endeavour can be found in [`RESOURCES.md`](RESOURCES.md).
+
 # 3.0 Setup
 
 Ensure Docker is installed on your system as we'll be using it to host vLLM, llama.cpp endpoints and the OpenClaw gateway. For my development setup, I'm on WSL2 using [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) with:
