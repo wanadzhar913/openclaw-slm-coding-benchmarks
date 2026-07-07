@@ -2,7 +2,7 @@
 .env
 
 # OpenClaw
-openclaw/
+/openclaw/
 .openclaw/
 .openclaw-auth-profile-secrets/
 workspaces/
