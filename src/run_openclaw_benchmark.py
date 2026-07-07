@@ -28,6 +28,7 @@ from utils.server import (
     server_probe_url,
     wait_for_local_model_server,
 )
+from utils.tokens import _usage_has_tokens, _normalized_output_tokens
 
 ROOT = Path(__file__).resolve().parents[1]
 OPENCLAW_IMAGE = os.environ.get("OPENCLAW_IMAGE", "openclaw-benchmark:2026.6.9")
@@ -237,35 +238,6 @@ def extract_usage(response: dict[str, Any]) -> tuple[int, int, int]:
 OPENCLAW_CONTAINER_STATE_ROOT = Path("/home/node/.openclaw")
 OPENCLAW_TRANSCRIPT_ARTIFACT_PROVIDER = "openclaw"
 OPENCLAW_TRANSCRIPT_ONLY_MODELS = frozenset({"delivery-mirror", "gateway-injected"})
-
-
-def _usage_has_tokens(usage: dict[str, Any]) -> bool:
-    for key in (
-        "input",
-        "output",
-        "cacheRead",
-        "cacheWrite",
-        "total",
-        "prompt_tokens",
-        "completion_tokens",
-        "input_tokens",
-        "output_tokens",
-        "promptTokens",
-        "completionTokens",
-        "totalTokens",
-    ):
-        value = usage.get(key)
-        if isinstance(value, (int, float)) and value > 0:
-            return True
-    return False
-
-
-def _normalized_output_tokens(usage: dict[str, Any]) -> int:
-    for key in ("output", "completion_tokens", "output_tokens", "completionTokens"):
-        value = usage.get(key)
-        if isinstance(value, (int, float)) and value > 0:
-            return int(value)
-    return 0
 
 
 def resolve_openclaw_session_file_path(session_file: str, state_dir: Path) -> Path | None:

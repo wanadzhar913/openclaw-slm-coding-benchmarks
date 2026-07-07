@@ -1,6 +1,16 @@
-# 0.0 Introduction
+# 1.0 Introduction
 
-# 1.0 Setup
+This repo benchmarks coding agents running through [OpenClaw](https://docs.openclaw.ai/) against a fixed set of tasks. Local runs use `llama.cpp` to serve `Qwen3.5-0.8B` GGUF models on CPU; an OpenAI `gpt-4o-mini` profile serves as a reference baseline.
+
+The goal is to measure how serving and runtime settings affect agent outcomes, not just raw inference speed. Each profile runs the same five tasks, records wall time, token usage, tool calls, LLM rounds, and pass/fail checks, then writes results to [`benchmarks/results/`](benchmarks/results/). Methodology, tuning iterations, and findings are in [`WRITEUP.md`](WRITEUP.md); analysis notebooks live in [`notebooks/`](notebooks/). All the resources I used to prep for this endeavour can be found in [`RESOURCES.md`](RESOURCES.md).
+
+Start with [3.0 Setup](#30-setup) to install dependencies, then [4.0 Run Benchmarks](#40-run-benchmarks) to execute a profile.
+
+# 2.0 Results
+
+The outcome of this exercise can be found in [`WRITEUP.md`](WRITEUP.md).
+
+# 3.0 Setup
 
 Ensure Docker is installed on your system as we'll be using it to host vLLM, llama.cpp endpoints and the OpenClaw gateway. For my development setup, I'm on WSL2 using [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) with:
 - Docker version 29.6.1, build 8900f1d
@@ -16,7 +26,7 @@ source .venv/bin/activate # WSL2
 uv sync --group dev
 ```
 
-# 3.0 Run Benchmarks
+# 4.0 Run Benchmarks
 
 The recommended entry point is the Python orchestrator at [`src/run_openclaw_benchmark.py`](src/run_openclaw_benchmark.py). It handles:
 
@@ -26,7 +36,19 @@ The recommended entry point is the Python orchestrator at [`src/run_openclaw_ben
 4. Writing JSON results to [`benchmarks/results/`](benchmarks/results/)
 5. Persisting per-task workspaces under `.openclaw/<profile>/workspace/<task_id>/`
 
-## 3.1 Model profiles
+To verify agent turns via the OpenClaw UI, you can go to [localhost:18789/<TOKEN_ID>](localhost:18789/). We've hardcoded the token [here](/configs/openclaw.gateway.env) for simplicity.
+
+![openclaw-ui](/assets/openclaw_ui.png)
+
+## 4.1 Model profiles
+
+For llama.cpp profiles, download the GGUF model first if needed:
+
+```bash
+bash scripts/download_models.sh q4
+```
+
+For the `openai` profile, set `OPENAI_API_KEY` in `.env`.
 
 | Profile | Model backend | Profile YAML | OpenClaw config (written to `.openclaw/<profile>/openclaw.json`) |
 |---|---|---|---|
@@ -39,15 +61,7 @@ The orchestrator and default `setup_openclaw_agent.sh` flow both pass the profil
 
 Optional override: pass a hand-maintained OpenClaw JSON as the second argument to setup (e.g. [`configs/openclaw.llamacpp.json`](configs/openclaw.llamacpp.json)) to skip the Python builder and use that file as the base instead.
 
-For llama.cpp profiles, download the GGUF model first if needed:
-
-```bash
-bash scripts/download_models.sh q4
-```
-
-For the `openai` profile, set `OPENAI_API_KEY` in `.env`.
-
-## 3.2 Run with the orchestrator
+## 4.2 Run with the orchestrator
 
 Ensure your Docker/Docker Desktop is accessible. Run all tasks for a profile:
 
@@ -83,7 +97,7 @@ Useful flags:
 | `--ephemeral-workspaces` | Use temporary workspaces and delete them after each task |
 | `--skip-setup` | Reuse existing llama.cpp / OpenClaw services and state |
 
-## 3.3 Outputs
+## 4.3 Outputs
 
 After a run:
 
@@ -103,7 +117,7 @@ Available benchmark tasks:
 - `complex_refactor`
 - `multifiletest_stock`
 
-## 3.4 Manual setup (optional)
+## 4.4 Manual setup (optional)
 
 Use these scripts directly if you want to inspect or debug services outside the orchestrator.
 
@@ -121,7 +135,7 @@ docker stop llama-cpp-server
 docker rm llama-cpp-server
 ```
 
-See [§4.0 Teardown](#40-teardown) for stopping all services together.
+See [5.0 Teardown](#50-teardown) for stopping all services together.
 
 ### Start OpenClaw
 
@@ -148,7 +162,7 @@ Reprint the dashboard URL and token later:
 bash scripts/print_openclaw_gateway_token.sh llamacpp_gguf_q8
 ```
 
-See [§4.0 Teardown](#40-teardown) to stop OpenClaw, llama.cpp, or vLLM when you are done.
+See [5.0 Teardown](#50-teardown) to stop OpenClaw, llama.cpp, or vLLM when you are done.
 
 ### Start the vLLM server
 
@@ -162,7 +176,7 @@ Then run:
 bash scripts/start_vllm_cpu_server.sh configs/vllm_w4a16_autoround_gptq.yaml
 ```
 
-# 4.0 Teardown
+# 5.0 Teardown
 
 Stop services when you are finished benchmarking or debugging. The orchestrator stops llama.cpp automatically if it started that server for a run; manually started services need to be stopped yourself.
 

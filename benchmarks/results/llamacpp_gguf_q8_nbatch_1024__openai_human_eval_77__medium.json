@@ -1,0 +1,90 @@
+{
+  "profile": "llamacpp_gguf_q8_nbatch_1024__openai_human_eval_77__medium",
+  "model_profile": "llamacpp_gguf_q8_nbatch_1024",
+  "description": "llamacpp_gguf_q8_nbatch_1024.yaml / openai_human_eval_77 (medium)",
+  "model_description": "Q8_0 quantization, n_batch=1024",
+  "executor": "openclaw-docker",
+  "timestamp": "2026-07-07T15:18:39.878435+00:00",
+  "config": "configs/llamacpp_gguf_q8_nbatch_1024.yaml",
+  "tasks": [
+    {
+      "profile": "llamacpp_gguf_q8_nbatch_1024__openai_human_eval_77__medium",
+      "model_profile": "llamacpp_gguf_q8_nbatch_1024",
+      "config_stem": "llamacpp_gguf_q8_nbatch_1024",
+      "task_id": "openai_human_eval_77",
+      "complexity": "medium",
+      "executor": "openclaw-docker",
+      "workspace_path": ".openclaw/llamacpp_gguf_q8_nbatch_1024/workspace/openai_human_eval_77",
+      "wall_time_s": 219.572,
+      "llm_rounds": 7,
+      "tool_calls": 5,
+      "tool_failures": 0,
+      "tool_names": [
+        "read",
+        "write",
+        "exec"
+      ],
+      "prompt_tokens": 12807,
+      "completion_tokens": 611,
+      "total_tokens": 12208,
+      "tokens_per_sec": 2.78,
+      "agent_completed": true,
+      "agent_timed_out": false,
+      "timeout_phase": "",
+      "agent_error_kind": "",
+      "openclaw_exit_code": 0,
+      "checks_passed": true,
+      "checks_total": 2,
+      "checks_passed_count": 2,
+      "check_success_rate": 1.0,
+      "task_success": true,
+      "stop_reason": "stop",
+      "final_assistant_text": "",
+      "execution_trace": {
+        "winnerProvider": "local",
+        "winnerModel": "qwen3.5-0.8b",
+        "attempts": [
+          {
+            "provider": "local",
+            "model": "qwen3.5-0.8b",
+            "result": "success",
+            "stage": "assistant"
+          }
+        ],
+        "fallbackUsed": false,
+        "runner": "embedded"
+      },
+      "check_details": [
+        "PASSED: file_exists",
+        "PASSED: command_succeeds"
+      ],
+      "transcript": [
+        {
+          "role": "assistant",
+          "content": "Now I understand the task. I need to implement the `iscube` function that returns True if `a` is a perfect cube (a\u00b3 = a). Let me first check if there's a TASK_CHECKS.json file to verify, then implement the solution."
+        },
+        {
+          "role": "assistant",
+          "content": "Now let me implement the solution. The function needs to check if `a` is a perfect cube (a\u00b3 = a)."
+        },
+        {
+          "role": "assistant",
+          "content": "Now let me run the verification command to test the solution:"
+        }
+      ],
+      "openclaw_stdout": "        \"summaryChars\": 605,\n            \"summaryHash\": \"0f918d28864d3682ae77731f149273997c84773592a466b18c7cd0121b599a05\",\n            \"schemaChars\": 250,\n            \"schemaHash\": \"088cd2a3d3a47b251429ff7c56844cdedd1c45c3af0fa8bfaf7aa795766976bf\",\n            \"propertiesCount\": 4\n          },\n          {\n            \"name\": \"memory_get\",\n            \"summaryChars\": 239,\n            \"summaryHash\": \"bff1141a3da31a345c550337417efc9ace4da2909004606c727c59ca1a294495\",\n            \"schemaChars\": 241,\n            \"schemaHash\": \"78f5d58460a82f9104deebad2f1873a8cde05d1ce7328b3ba4da6e994653e70a\",\n            \"propertiesCount\": 4\n          }\n        ]\n      },\n      \"currentTurn\": {\n        \"promptChars\": 505,\n        \"runtimeContextChars\": 0\n      }\n    },\n    \"finalPromptText\": \"Task complexity: medium\\n\\nImplement & complete the function iscube in iscube.py. The file is already staged with test cases.\\nRun `python3 iscube.py` to verify your solution passes all checks.\\n\\nBenchmark harness instruction:\\nFirst complete the task exactly as requested. Do not run verification before making the required changes. After the task-specific verification command succeeds, call benchmark_verify once. If benchmark_verify reports all checks passed, stop immediately with a concise final summary.\",\n    \"replayInvalid\": true,\n    \"livenessState\": \"working\",\n    \"stopReason\": \"stop\",\n    \"executionTrace\": {\n      \"winnerProvider\": \"local\",\n      \"winnerModel\": \"qwen3.5-0.8b\",\n      \"attempts\": [\n        {\n          \"provider\": \"local\",\n          \"model\": \"qwen3.5-0.8b\",\n          \"result\": \"success\",\n          \"stage\": \"assistant\"\n        }\n      ],\n      \"fallbackUsed\": false,\n      \"runner\": \"embedded\"\n    },\n    \"requestShaping\": {\n      \"thinking\": \"off\"\n    },\n    \"toolSummary\": {\n      \"calls\": 5,\n      \"tools\": [\n        \"read\",\n        \"write\",\n        \"exec\"\n      ],\n      \"failures\": 0\n    },\n    \"completion\": {\n      \"stopReason\": \"stop\",\n      \"finishReason\": \"stop\"\n    }\n  }\n}\n",
+      "openclaw_stderr": "[agent/embedded] [trace:embedded-run] startup stages: runId=4685832d-1031-4d5e-a385-a0192ca228e2 sessionId=96f2176d-404f-4530-b51f-71bbbcd64644 phase=attempt-dispatch totalMs=6939 stages=workspace:1ms@1ms,runtime-plugins:23ms@24ms,hooks:2ms@26ms,model-resolution:6119ms@6145ms,auth:201ms@6346ms,context-engine:1ms@6347ms,attempt-workspace:590ms@6937ms,attempt-prompt:0ms@6937ms,attempt-runtime-plan:2ms@6939ms,attempt-dispatch:0ms@6939ms\n[agents/tool-policy] tool policy removed 4 tool(s) via tools.profile (coding): agents_list, gateway, nodes, tts\n[agent] run 4685832d-1031-4d5e-a385-a0192ca228e2 ended with stopReason=stop\n"
+    }
+  ],
+  "aggregate": {
+    "total_wall_time_s": 219.572,
+    "avg_wall_time_s": 219.572,
+    "task_success_rate": 1.0,
+    "total_checks": 2,
+    "total_checks_passed": 2,
+    "check_success_rate": 1.0,
+    "avg_tokens_per_sec": 2.78,
+    "avg_llm_rounds": 7.0,
+    "avg_tool_calls": 5.0
+  }
+}
