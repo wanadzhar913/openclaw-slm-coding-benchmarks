@@ -4,12 +4,13 @@ This repo benchmarks coding agents running through [OpenClaw](https://docs.openc
 
 The goal is to measure how serving and runtime settings affect agent outcomes, not just raw inference speed. Each profile runs the same five tasks, records wall time, token usage, tool calls, LLM rounds, and pass/fail checks, then writes results to [`benchmarks/results/`](benchmarks/results/). Methodology, tuning iterations, and findings are in [`WRITEUP.md`](WRITEUP.md); analysis notebooks live in [`notebooks/`](notebooks/). All the resources I used to prep for this endeavour can be found in [`RESOURCES.md`](RESOURCES.md).
 
-Start with [3.0 Setup](#30-setup) to install dependencies, then [4.0 Run Benchmarks](#40-run-benchmarks) to execute a profile.
+# 2.0 TLDR
 
-# 2.0 Results
-
-The outcome of this exercise can be found in [`WRITEUP.md`](WRITEUP.md).
-
+- Here's the [writeup](WRITEUP.md).
+- How to run the project: Start with [3.0 Setup](#30-setup) to install dependencies, then [4.0 Run Benchmarks](#40-run-benchmarks) to execute a profile.
+- Configuration Files are found [here](configs/).
+- Scripts for optimization iteration are found [here](/src/run_openclaw_benchmark.py).
+- Raw performance logs are found [here](benchmarks/results/).
 # 3.0 Setup
 
 Ensure Docker is installed on your system as we'll be using it to host vLLM, llama.cpp endpoints and the OpenClaw gateway. For my development setup, I'm on WSL2 using [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) with:
