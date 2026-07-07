@@ -1,0 +1,283 @@
+{
+  "profile": "llamacpp_gguf_q8_kv_cache_type_q8_0__all_tasks",
+  "model_profile": "llamacpp_gguf_q8_kv_cache_type_q8_0",
+  "description": "llamacpp_gguf_q8_kv_cache_type_q8_0.yaml / all tasks (5 tasks)",
+  "model_description": "Q8_0 quantization, kv_cache_type=q8_0",
+  "executor": "openclaw-docker",
+  "timestamp": "2026-07-06T21:18:47.128867+00:00",
+  "config": "configs/llamacpp_gguf_q8_kv_cache_type_q8_0.yaml",
+  "tasks": [
+    {
+      "profile": "llamacpp_gguf_q8_kv_cache_type_q8_0__all_tasks",
+      "model_profile": "llamacpp_gguf_q8_kv_cache_type_q8_0",
+      "config_stem": "llamacpp_gguf_q8_kv_cache_type_q8_0",
+      "task_id": "simple_hello",
+      "complexity": "simple",
+      "executor": "openclaw-docker",
+      "workspace_path": ".openclaw/llamacpp_gguf_q8_kv_cache_type_q8_0/workspace/simple_hello",
+      "wall_time_s": 135.667,
+      "llm_rounds": 2,
+      "tool_calls": 1,
+      "tool_failures": 0,
+      "tool_names": [
+        "write"
+      ],
+      "prompt_tokens": 11292,
+      "completion_tokens": 213,
+      "total_tokens": 11234,
+      "tokens_per_sec": 1.57,
+      "agent_completed": false,
+      "agent_timed_out": false,
+      "timeout_phase": "",
+      "agent_error_kind": "incomplete_turn",
+      "openclaw_exit_code": 0,
+      "checks_passed": true,
+      "checks_total": 4,
+      "checks_passed_count": 4,
+      "check_success_rate": 1.0,
+      "task_success": false,
+      "stop_reason": "",
+      "final_assistant_text": "",
+      "execution_trace": null,
+      "check_details": [
+        "PASSED: file_exists",
+        "PASSED: file_contains",
+        "PASSED: command_succeeds",
+        "PASSED: command_output_contains"
+      ],
+      "transcript": [
+        {
+          "role": "assistant",
+          "content": "\u26a0\ufe0f Agent couldn't generate a response. Note: some tool actions may have already been executed \u2014 please verify before retrying."
+        }
+      ],
+      "openclaw_stdout": "\": 3\n          },\n          {\n            \"name\": \"image\",\n            \"summaryChars\": 119,\n            \"summaryHash\": \"0eae16e4e16f86cc74ea64bdd48812b0a1d86577fee36dc4cf2c6e7974c83ef6\",\n            \"schemaChars\": 350,\n            \"schemaHash\": \"49bb766071c935edca8c2d0df47fc2109bbffe3d4ba32d0b19fe90ec873736ce\",\n            \"propertiesCount\": 6\n          },\n          {\n            \"name\": \"memory_search\",\n            \"summaryChars\": 605,\n            \"summaryHash\": \"0f918d28864d3682ae77731f149273997c84773592a466b18c7cd0121b599a05\",\n            \"schemaChars\": 250,\n            \"schemaHash\": \"088cd2a3d3a47b251429ff7c56844cdedd1c45c3af0fa8bfaf7aa795766976bf\",\n            \"propertiesCount\": 4\n          },\n          {\n            \"name\": \"memory_get\",\n            \"summaryChars\": 239,\n            \"summaryHash\": \"bff1141a3da31a345c550337417efc9ace4da2909004606c727c59ca1a294495\",\n            \"schemaChars\": 241,\n            \"schemaHash\": \"78f5d58460a82f9104deebad2f1873a8cde05d1ce7328b3ba4da6e994653e70a\",\n            \"propertiesCount\": 4\n          }\n        ]\n      },\n      \"currentTurn\": {\n        \"promptChars\": 444,\n        \"runtimeContextChars\": 0\n      }\n    },\n    \"finalPromptText\": \"Task complexity: simple\\n\\nCreate a Python file named hello.py in the workspace that prints \\\"Hello World\\\".\\nRun it to verify output.\\n\\nBenchmark harness instruction:\\nFirst complete the task exactly as requested. Do not run verification before making the required changes. After the task-specific verification command succeeds, call benchmark_verify once. If benchmark_verify reports all checks passed, stop immediately with a concise final summary.\",\n    \"replayInvalid\": true,\n    \"livenessState\": \"abandoned\",\n    \"error\": {\n      \"kind\": \"incomplete_turn\",\n      \"message\": \"Agent couldn't generate a response.\",\n      \"fallbackSafe\": false,\n      \"terminalPresentation\": false\n    },\n    \"toolSummary\": {\n      \"calls\": 1,\n      \"tools\": [\n        \"write\"\n      ],\n      \"failures\": 0\n    }\n  }\n}\n",
+      "openclaw_stderr": "[agents/tool-policy] tool policy removed 4 tool(s) via tools.profile (coding): agents_list, gateway, nodes, tts\n[agent/embedded] incomplete turn detected: runId=4a5099d6-04ee-404a-b9a1-21119f28507e sessionId=cff70027-d666-479d-8452-7e3b1b755622 provider=local/qwen3.5-0.8b stopReason=stop hasLastAssistant=yes hasCurrentAttemptAssistant=yes payloads=0 tools=1 replaySafe=no compactions=0 reasoningRetries=0/2 emptyRetries=0/1 missingAssistantRetries=0/1 \u2014 surfacing error to user\n"
+    },
+    {
+      "profile": "llamacpp_gguf_q8_kv_cache_type_q8_0__all_tasks",
+      "model_profile": "llamacpp_gguf_q8_kv_cache_type_q8_0",
+      "config_stem": "llamacpp_gguf_q8_kv_cache_type_q8_0",
+      "task_id": "openai_human_eval_77",
+      "complexity": "medium",
+      "executor": "openclaw-docker",
+      "workspace_path": ".openclaw/llamacpp_gguf_q8_kv_cache_type_q8_0/workspace/openai_human_eval_77",
+      "wall_time_s": 260.798,
+      "llm_rounds": 11,
+      "tool_calls": 8,
+      "tool_failures": 0,
+      "tool_names": [
+        "write",
+        "exec"
+      ],
+      "prompt_tokens": 3498,
+      "completion_tokens": 1421,
+      "total_tokens": 13006,
+      "tokens_per_sec": 5.45,
+      "agent_completed": false,
+      "agent_timed_out": false,
+      "timeout_phase": "",
+      "agent_error_kind": "incomplete_turn",
+      "openclaw_exit_code": 0,
+      "checks_passed": true,
+      "checks_total": 2,
+      "checks_passed_count": 2,
+      "check_success_rate": 1.0,
+      "task_success": false,
+      "stop_reason": "",
+      "final_assistant_text": "",
+      "execution_trace": null,
+      "check_details": [
+        "PASSED: file_exists",
+        "PASSED: command_succeeds"
+      ],
+      "transcript": [
+        {
+          "role": "assistant",
+          "content": "\u26a0\ufe0f Agent couldn't generate a response. Note: some tool actions may have already been executed \u2014 please verify before retrying."
+        }
+      ],
+      "openclaw_stdout": "emaHash\": \"49bb766071c935edca8c2d0df47fc2109bbffe3d4ba32d0b19fe90ec873736ce\",\n            \"propertiesCount\": 6\n          },\n          {\n            \"name\": \"memory_search\",\n            \"summaryChars\": 605,\n            \"summaryHash\": \"0f918d28864d3682ae77731f149273997c84773592a466b18c7cd0121b599a05\",\n            \"schemaChars\": 250,\n            \"schemaHash\": \"088cd2a3d3a47b251429ff7c56844cdedd1c45c3af0fa8bfaf7aa795766976bf\",\n            \"propertiesCount\": 4\n          },\n          {\n            \"name\": \"memory_get\",\n            \"summaryChars\": 239,\n            \"summaryHash\": \"bff1141a3da31a345c550337417efc9ace4da2909004606c727c59ca1a294495\",\n            \"schemaChars\": 241,\n            \"schemaHash\": \"78f5d58460a82f9104deebad2f1873a8cde05d1ce7328b3ba4da6e994653e70a\",\n            \"propertiesCount\": 4\n          }\n        ]\n      },\n      \"currentTurn\": {\n        \"promptChars\": 663,\n        \"runtimeContextChars\": 0\n      }\n    },\n    \"finalPromptText\": \"Task complexity: medium\\n\\nImplement & complete the function iscube in iscube.py. The file is already staged with test cases.\\nRun `python3 iscube.py` to verify your solution passes all checks.\\n\\nBenchmark harness instruction:\\nFirst complete the task exactly as requested. Do not run verification before making the required changes. After the task-specific verification command succeeds, call benchmark_verify once. If benchmark_verify reports all checks passed, stop immediately with a concise final summary.\\n\\nThe previous attempt did not produce a user-visible answer. Continue from the current state and produce the visible answer now. Do not restart from scratch.\",\n    \"replayInvalid\": true,\n    \"livenessState\": \"abandoned\",\n    \"error\": {\n      \"kind\": \"incomplete_turn\",\n      \"message\": \"Agent couldn't generate a response.\",\n      \"fallbackSafe\": false,\n      \"terminalPresentation\": false\n    },\n    \"toolSummary\": {\n      \"calls\": 8,\n      \"tools\": [\n        \"write\",\n        \"exec\"\n      ],\n      \"failures\": 0\n    }\n  }\n}\n",
+      "openclaw_stderr": "[agents/tool-policy] tool policy removed 4 tool(s) via tools.profile (coding): agents_list, gateway, nodes, tts\n[agent/embedded] empty response detected: runId=38159ab0-fef2-4609-96d6-e6c6fc3c8547 sessionId=affca940-7c36-4477-96d7-0dd34e780276 provider=local/qwen3.5-0.8b \u2014 retrying 1/1 with visible-answer continuation\n[agents/tool-policy] tool policy removed 4 tool(s) via tools.profile (coding): agents_list, gateway, nodes, tts\n[agent/embedded] incomplete turn detected: runId=38159ab0-fef2-4609-96d6-e6c6fc3c8547 sessionId=affca940-7c36-4477-96d7-0dd34e780276 provider=local/qwen3.5-0.8b stopReason=stop hasLastAssistant=yes hasCurrentAttemptAssistant=yes payloads=0 tools=8 replaySafe=no compactions=0 reasoningRetries=0/2 emptyRetries=1/1 missingAssistantRetries=0/1 \u2014 surfacing error to user\n"
+    },
+    {
+      "profile": "llamacpp_gguf_q8_kv_cache_type_q8_0__all_tasks",
+      "model_profile": "llamacpp_gguf_q8_kv_cache_type_q8_0",
+      "config_stem": "llamacpp_gguf_q8_kv_cache_type_q8_0",
+      "task_id": "two_sum",
+      "complexity": "medium",
+      "executor": "openclaw-docker",
+      "workspace_path": ".openclaw/llamacpp_gguf_q8_kv_cache_type_q8_0/workspace/two_sum",
+      "wall_time_s": 53.606,
+      "llm_rounds": 2,
+      "tool_calls": 1,
+      "tool_failures": 1,
+      "tool_names": [
+        "read"
+      ],
+      "prompt_tokens": 814,
+      "completion_tokens": 652,
+      "total_tokens": 11790,
+      "tokens_per_sec": 12.16,
+      "agent_completed": true,
+      "agent_timed_out": false,
+      "timeout_phase": "",
+      "agent_error_kind": "",
+      "openclaw_exit_code": 0,
+      "checks_passed": false,
+      "checks_total": 3,
+      "checks_passed_count": 0,
+      "check_success_rate": 0.0,
+      "task_success": false,
+      "stop_reason": "stop",
+      "final_assistant_text": "",
+      "execution_trace": {
+        "winnerProvider": "local",
+        "winnerModel": "qwen3.5-0.8b",
+        "attempts": [
+          {
+            "provider": "local",
+            "model": "qwen3.5-0.8b",
+            "result": "success",
+            "stage": "assistant"
+          }
+        ],
+        "fallbackUsed": false,
+        "runner": "embedded"
+      },
+      "check_details": [
+        "FAILED: file_exists {'type': 'file_exists', 'path': 'two_sum.py'}",
+        "python3: can't open file '/home/faiq0913/ASSESSMENTS/2026-intel-senior-genai-software-engineer/.openclaw/llamacpp_gguf_q8_kv_cache_type_q8_0/workspace/two_sum/two_sum.py': [Errno 2] No such file or directory\n",
+        "FAILED: command_succeeds {'type': 'command_succeeds', 'command': 'python3 two_sum.py'}",
+        "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    from two_sum import two_sum; assert two_sum([2,7,11,15], 9) == (0, 1); assert two_sum([1,2,3], 7) is None\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nModuleNotFoundError: No module named 'two_sum'\n",
+        "FAILED: command_succeeds {'type': 'command_succeeds', 'command': 'python3 -c \"from two_sum import two_sum; assert two_sum([2,7,11,15], 9) == (0, 1); assert two_sum([1,2,3], 7) is None\"'}"
+      ],
+      "transcript": [
+        {
+          "role": "assistant",
+          "content": "\u26a0\ufe0f \ud83d\udcd6 Read: `from /workspace/IDENTITY.md` failed"
+        }
+      ],
+      "openclaw_stdout": "84773592a466b18c7cd0121b599a05\",\n            \"schemaChars\": 250,\n            \"schemaHash\": \"088cd2a3d3a47b251429ff7c56844cdedd1c45c3af0fa8bfaf7aa795766976bf\",\n            \"propertiesCount\": 4\n          },\n          {\n            \"name\": \"memory_get\",\n            \"summaryChars\": 239,\n            \"summaryHash\": \"bff1141a3da31a345c550337417efc9ace4da2909004606c727c59ca1a294495\",\n            \"schemaChars\": 241,\n            \"schemaHash\": \"78f5d58460a82f9104deebad2f1873a8cde05d1ce7328b3ba4da6e994653e70a\",\n            \"propertiesCount\": 4\n          }\n        ]\n      },\n      \"currentTurn\": {\n        \"promptChars\": 625,\n        \"runtimeContextChars\": 0\n      }\n    },\n    \"finalPromptText\": \"Task complexity: medium\\n\\nWrite a Python module two_sum.py with a function:\\n  def two_sum(nums: list[int], target: int) -> tuple[int, int] | None\\nthat returns indices of two numbers summing to target, or None if none exist.\\nInclude a simple test in the same file using assert statements.\\nRun: python3 two_sum.py\\n\\nBenchmark harness instruction:\\nFirst complete the task exactly as requested. Do not run verification before making the required changes. After the task-specific verification command succeeds, call benchmark_verify once. If benchmark_verify reports all checks passed, stop immediately with a concise final summary.\",\n    \"replayInvalid\": false,\n    \"livenessState\": \"working\",\n    \"stopReason\": \"stop\",\n    \"executionTrace\": {\n      \"winnerProvider\": \"local\",\n      \"winnerModel\": \"qwen3.5-0.8b\",\n      \"attempts\": [\n        {\n          \"provider\": \"local\",\n          \"model\": \"qwen3.5-0.8b\",\n          \"result\": \"success\",\n          \"stage\": \"assistant\"\n        }\n      ],\n      \"fallbackUsed\": false,\n      \"runner\": \"embedded\"\n    },\n    \"requestShaping\": {\n      \"thinking\": \"off\"\n    },\n    \"toolSummary\": {\n      \"calls\": 1,\n      \"tools\": [\n        \"read\"\n      ],\n      \"failures\": 1\n    },\n    \"completion\": {\n      \"stopReason\": \"stop\",\n      \"finishReason\": \"stop\"\n    }\n  }\n}\n",
+      "openclaw_stderr": "[agents/tool-policy] tool policy removed 4 tool(s) via tools.profile (coding): agents_list, gateway, nodes, tts\n[tools] read failed: ENOENT: no such file or directory, access '/workspace/IDENTITY.md' raw_params={\"path\":\"/workspace/IDENTITY.md\"}\n[agent] run d32b2b25-b682-42c6-88c9-d6ca6c339116 ended with stopReason=stop\n"
+    },
+    {
+      "profile": "llamacpp_gguf_q8_kv_cache_type_q8_0__all_tasks",
+      "model_profile": "llamacpp_gguf_q8_kv_cache_type_q8_0",
+      "config_stem": "llamacpp_gguf_q8_kv_cache_type_q8_0",
+      "task_id": "multifiletest_stock",
+      "complexity": "complex",
+      "executor": "openclaw-docker",
+      "workspace_path": ".openclaw/llamacpp_gguf_q8_kv_cache_type_q8_0/workspace/multifiletest_stock",
+      "wall_time_s": 31.407,
+      "llm_rounds": 3,
+      "tool_calls": 2,
+      "tool_failures": 1,
+      "tool_names": [
+        "read",
+        "memory_get"
+      ],
+      "prompt_tokens": 1185,
+      "completion_tokens": 231,
+      "total_tokens": 11525,
+      "tokens_per_sec": 7.36,
+      "agent_completed": false,
+      "agent_timed_out": false,
+      "timeout_phase": "",
+      "agent_error_kind": "",
+      "openclaw_exit_code": 0,
+      "checks_passed": false,
+      "checks_total": 5,
+      "checks_passed_count": 0,
+      "check_success_rate": 0.0,
+      "task_success": false,
+      "stop_reason": "stop",
+      "final_assistant_text": "",
+      "execution_trace": {
+        "winnerProvider": "local",
+        "winnerModel": "qwen3.5-0.8b",
+        "attempts": [
+          {
+            "provider": "local",
+            "model": "qwen3.5-0.8b",
+            "result": "success",
+            "stage": "assistant"
+          }
+        ],
+        "fallbackUsed": false,
+        "runner": "embedded"
+      },
+      "check_details": [
+        "FAILED: file_exists {'type': 'file_exists', 'path': 'test_stock.py'}",
+        "FAILED: file_exists {'type': 'file_exists', 'path': 'test_structure.py'}",
+        "FAILED: file_exists {'type': 'file_exists', 'path': 'test_validate.py'}",
+        "============================= test session starts ==============================\nplatform linux -- Python 3.13.4, pytest-9.1.1, pluggy-1.6.0\nrootdir: /home/faiq0913/ASSESSMENTS/2026-intel-senior-genai-software-engineer\nconfigfile: pyproject.toml\nplugins: cov-7.1.0, anyio-4.14.1\ncollected 0 items\n\n==",
+        "FAILED: command_succeeds {'type': 'command_succeeds', 'command': 'pytest'}",
+        "/home/faiq0913/ASSESSMENTS/2026-intel-senior-genai-software-engineer/.venv/lib/python3.13/site-packages/coverage/inorout.py:561: CoverageWarning: Module test_stock was never imported. (module-not-imported); see https://coverage.readthedocs.io/en/7.15.0/messages.html#warning-module-not-imported\n  sel",
+        "FAILED: command_succeeds {'type': 'command_succeeds', 'command': 'pytest --cov=test_stock --cov=test_structure --cov=test_validate --cov-report=term-missing --cov-fail-under=30'}"
+      ],
+      "transcript": [],
+      "openclaw_stdout": "           \"propertiesCount\": 4\n          },\n          {\n            \"name\": \"memory_get\",\n            \"summaryChars\": 239,\n            \"summaryHash\": \"bff1141a3da31a345c550337417efc9ace4da2909004606c727c59ca1a294495\",\n            \"schemaChars\": 241,\n            \"schemaHash\": \"78f5d58460a82f9104deebad2f1873a8cde05d1ce7328b3ba4da6e994653e70a\",\n            \"propertiesCount\": 4\n          }\n        ]\n      },\n      \"currentTurn\": {\n        \"promptChars\": 762,\n        \"runtimeContextChars\": 0\n      }\n    },\n    \"finalPromptText\": \"Task complexity: complex\\n\\nPlease generate enough unit test cases for each python file in the stock project.\\nTest files should be named test_<file_name>.py.\\nEnsure that the import path is correct, depending on whether the project is structured as a package.\\nMake sure the tests can successfully compile. Make sure the tests have correct results.\\nTry to achieve the highest coverage rate.\\nRun: pytest test_stock.py test_structure.py test_validate.py\\n\\nBenchmark harness instruction:\\nFirst complete the task exactly as requested. Do not run verification before making the required changes. After the task-specific verification command succeeds, call benchmark_verify once. If benchmark_verify reports all checks passed, stop immediately with a concise final summary.\",\n    \"replayInvalid\": false,\n    \"livenessState\": \"working\",\n    \"stopReason\": \"stop\",\n    \"executionTrace\": {\n      \"winnerProvider\": \"local\",\n      \"winnerModel\": \"qwen3.5-0.8b\",\n      \"attempts\": [\n        {\n          \"provider\": \"local\",\n          \"model\": \"qwen3.5-0.8b\",\n          \"result\": \"success\",\n          \"stage\": \"assistant\"\n        }\n      ],\n      \"fallbackUsed\": false,\n      \"runner\": \"embedded\"\n    },\n    \"requestShaping\": {\n      \"thinking\": \"off\"\n    },\n    \"toolSummary\": {\n      \"calls\": 2,\n      \"tools\": [\n        \"read\",\n        \"memory_get\"\n      ],\n      \"failures\": 1\n    },\n    \"completion\": {\n      \"stopReason\": \"stop\",\n      \"finishReason\": \"stop\"\n    }\n  }\n}\n",
+      "openclaw_stderr": "[agents/tool-policy] tool policy removed 4 tool(s) via tools.profile (coding): agents_list, gateway, nodes, tts\n[agent] run 3c64f4ad-7a92-40ca-9ead-1100d36368c4 ended with stopReason=stop\n"
+    },
+    {
+      "profile": "llamacpp_gguf_q8_kv_cache_type_q8_0__all_tasks",
+      "model_profile": "llamacpp_gguf_q8_kv_cache_type_q8_0",
+      "config_stem": "llamacpp_gguf_q8_kv_cache_type_q8_0",
+      "task_id": "complex_refactor",
+      "complexity": "high",
+      "executor": "openclaw-docker",
+      "workspace_path": ".openclaw/llamacpp_gguf_q8_kv_cache_type_q8_0/workspace/complex_refactor",
+      "wall_time_s": 212.206,
+      "llm_rounds": 4,
+      "tool_calls": 1,
+      "tool_failures": 0,
+      "tool_names": [
+        "read"
+      ],
+      "prompt_tokens": 1616,
+      "completion_tokens": 4269,
+      "total_tokens": 15656,
+      "tokens_per_sec": 20.12,
+      "agent_completed": false,
+      "agent_timed_out": false,
+      "timeout_phase": "",
+      "agent_error_kind": "incomplete_turn",
+      "openclaw_exit_code": 0,
+      "checks_passed": false,
+      "checks_total": 3,
+      "checks_passed_count": 0,
+      "check_success_rate": 0.0,
+      "task_success": false,
+      "stop_reason": "",
+      "final_assistant_text": "",
+      "execution_trace": null,
+      "check_details": [
+        "FAILED: file_exists {'type': 'file_exists', 'path': 'test_buggy.py'}",
+        "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    from buggy import average; assert average([])==0; assert average([1,2,3])==2\n                                      ~~~~~~~^^^^\n  File \"/home/faiq0913/ASSESSMENTS/2026-intel-senior-genai-software-engineer/.openclaw/llamacpp",
+        "FAILED: command_succeeds {'type': 'command_succeeds', 'command': 'python3 -c \"from buggy import average; assert average([])==0; assert average([1,2,3])==2\"'}",
+        "ERROR: file or directory not found: test_buggy.py\n\n",
+        "FAILED: command_succeeds {'type': 'command_succeeds', 'command': 'pytest test_buggy.py'}"
+      ],
+      "transcript": [
+        {
+          "role": "assistant",
+          "content": "\u26a0\ufe0f Agent couldn't generate a response. Please try again."
+        }
+      ],
+      "openclaw_stdout": "            \"propertiesCount\": 6\n          },\n          {\n            \"name\": \"memory_search\",\n            \"summaryChars\": 605,\n            \"summaryHash\": \"0f918d28864d3682ae77731f149273997c84773592a466b18c7cd0121b599a05\",\n            \"schemaChars\": 250,\n            \"schemaHash\": \"088cd2a3d3a47b251429ff7c56844cdedd1c45c3af0fa8bfaf7aa795766976bf\",\n            \"propertiesCount\": 4\n          },\n          {\n            \"name\": \"memory_get\",\n            \"summaryChars\": 239,\n            \"summaryHash\": \"bff1141a3da31a345c550337417efc9ace4da2909004606c727c59ca1a294495\",\n            \"schemaChars\": 241,\n            \"schemaHash\": \"78f5d58460a82f9104deebad2f1873a8cde05d1ce7328b3ba4da6e994653e70a\",\n            \"propertiesCount\": 4\n          }\n        ]\n      },\n      \"currentTurn\": {\n        \"promptChars\": 754,\n        \"runtimeContextChars\": 0\n      }\n    },\n    \"finalPromptText\": \"Task complexity: high\\n\\nState the files you will be working on in the workspace.\\n\\nRefactor the buggy function in buggy.py:\\n- Handle empty input and non-numeric values safely\\n- Return 0 for invalid cases instead of crashing\\n- Add unit tests in test_buggy.py\\nRun: pytest test_buggy.py\\n\\nBenchmark harness instruction:\\nFirst complete the task exactly as requested. Do not run verification before making the required changes. After the task-specific verification command succeeds, call benchmark_verify once. If benchmark_verify reports all checks passed, stop immediately with a concise final summary.\\n\\nThe previous attempt did not produce a user-visible answer. Continue from the current state and produce the visible answer now. Do not restart from scratch.\",\n    \"replayInvalid\": true,\n    \"livenessState\": \"abandoned\",\n    \"error\": {\n      \"kind\": \"incomplete_turn\",\n      \"message\": \"Agent couldn't generate a response.\",\n      \"fallbackSafe\": true,\n      \"terminalPresentation\": false\n    },\n    \"toolSummary\": {\n      \"calls\": 1,\n      \"tools\": [\n        \"read\"\n      ],\n      \"failures\": 0\n    }\n  }\n}\n",
+      "openclaw_stderr": "[agents/tool-policy] tool policy removed 4 tool(s) via tools.profile (coding): agents_list, gateway, nodes, tts\n[agent/embedded] empty response detected: runId=08019c9f-4335-436f-840f-943823cf70fa sessionId=54cae9f1-5d9d-42fb-984f-ea1a6341c4c0 provider=local/qwen3.5-0.8b \u2014 retrying 1/1 with visible-answer continuation\n[agents/tool-policy] tool policy removed 4 tool(s) via tools.profile (coding): agents_list, gateway, nodes, tts\n[agent/embedded] incomplete turn detected: runId=08019c9f-4335-436f-840f-943823cf70fa sessionId=54cae9f1-5d9d-42fb-984f-ea1a6341c4c0 provider=local/qwen3.5-0.8b stopReason=length hasLastAssistant=yes hasCurrentAttemptAssistant=yes payloads=0 tools=1 replaySafe=yes compactions=0 reasoningRetries=0/2 emptyRetries=1/1 missingAssistantRetries=0/1 \u2014 surfacing error to user\n[model-fallback/decision] model fallback decision: decision=candidate_failed requested=local/qwen3.5-0.8b candidate=local/qwen3.5-0.8b reason=format next=none detail=\u26a0\ufe0f Agent couldn't generate a response. Please try again.\n"
+    }
+  ],
+  "aggregate": {
+    "total_wall_time_s": 693.684,
+    "avg_wall_time_s": 138.737,
+    "task_success_rate": 0.0,
+    "total_checks": 17,
+    "total_checks_passed": 6,
+    "check_success_rate": 0.353,
+    "avg_tokens_per_sec": 9.33,
+    "avg_llm_rounds": 4.4,
+    "avg_tool_calls": 2.6
+  }
+}
