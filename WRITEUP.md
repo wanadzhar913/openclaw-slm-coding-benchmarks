@@ -1,5 +1,5 @@
-**Written By:** Faiq Adzlan
-**GitHub:** https://github.com/wanadzhar913/2026-intel-senior-genai-swe-assessment
+- **Written By:** Faiq Adzlan
+- **GitHub:** https://github.com/wanadzhar913/2026-intel-senior-genai-swe-assessment
 
 ## 1.A Environment Details
 
