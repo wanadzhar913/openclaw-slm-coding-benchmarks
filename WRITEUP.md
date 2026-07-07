@@ -34,7 +34,7 @@ The lean prompt made the task loop more explicit: read `TASK.md`, inspect only r
 
 I tried adding an explicit `PLAN.md` step for task decomposition, but the local agents often interpreted it as a file to read instead of a file to create, wasting a tool call before doing useful work.
 
-![Original PLAN.md prompt experiment](/assets/original_agentsmd_with_plan_step.png)
+![Original PLAN.md prompt experiment](assets/original_agentsmd_with_plan_step.png)
 
 I removed that step and kept the instruction loop in [`AGENTS.md`](/configs/AGENTS.md) simpler.
 
