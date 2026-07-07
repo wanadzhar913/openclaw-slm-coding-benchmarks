@@ -260,7 +260,7 @@
       "model_profile": "openai",
       "config_stem": "openai_baseline",
       "task_id": "complex_refactor",
-      "complexity": "high",
+      "complexity": "complex",
       "executor": "openclaw-docker",
       "workspace_path": ".openclaw/openai/workspace/complex_refactor",
       "wall_time_s": 20.066,

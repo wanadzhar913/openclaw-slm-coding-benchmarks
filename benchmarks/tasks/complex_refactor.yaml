@@ -1,5 +1,5 @@
 id: complex_refactor
-complexity: high
+complexity: complex
 prompt: |
   State the files you will be working on in the workspace.
   

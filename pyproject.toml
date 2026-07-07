@@ -18,6 +18,10 @@ dev = [
 notebooks = [
     "compressed-tensors>=0.17.1",
     "ipykernel>=7.3.0",
+    "jq>=1.11.0",
     "jupyter>=1.1.1",
     "llmcompressor>=0.12.0",
+    "matplotlib>=3.11.0",
+    "pandas>=3.0.3",
+    "seaborn>=0.13.2",
 ]
