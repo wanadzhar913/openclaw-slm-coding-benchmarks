@@ -1,6 +1,6 @@
 # 1.0 Introduction
 
-This repo benchmarks coding agents running through [OpenClaw](https://docs.openclaw.ai/) against a fixed set of tasks. Local runs use `llama.cpp` to serve `Qwen3.5-0.8B` GGUF models on CPU; an OpenAI `gpt-4o-mini` profile serves as a reference baseline.
+This repo benchmarks coding agents running through [OpenClaw](https://docs.openclaw.ai/) 🦞 against a fixed set of tasks. Local runs use `llama.cpp` to serve `Qwen3.5-0.8B` GGUF models on CPU; an OpenAI `gpt-4o-mini` profile serves as a reference baseline.
 
 The goal is to **measure how serving and runtime settings affect agent outcomes, not just raw inference speed.** Each profile runs the same five tasks, records wall time, token usage, tool calls, LLM rounds, and pass/fail checks, then writes results to [`benchmarks/results/`](benchmarks/results/). 
 
@@ -8,9 +8,9 @@ The goal is to **measure how serving and runtime settings affect agent outcomes,
 
 - Here's the [writeup](WRITEUP.md) for findings, methodology and tuning iterations.
 - How to run the project: Start with [3.0 Setup](#30-setup) to install dependencies, then [4.0 Run Benchmarks](#40-run-benchmarks) to execute a profile.
-- Configuration Files are found [here](configs/).
-- Scripts for optimization iteration are found [here](/src/run_openclaw_benchmark.py).
-- Raw performance logs are found [here](benchmarks/results/).
+- Configuration Files are found [configs/](configs/).
+- Scripts for optimization iteration are found [src/run_openclaw_benchmark.py](/src/run_openclaw_benchmark.py).
+- Raw performance logs are found [benchmarks/results](benchmarks/results/).
 - Analysis notebooks live in [`notebooks/`](notebooks/) and all the resources I used to prep for this endeavour can be found in [`RESOURCES.md`](RESOURCES.md).
 
 ## Architecture
@@ -42,8 +42,6 @@ sequenceDiagram
   Orch->>Out: write result JSON
 ```
 
-OpenAI profile skips `llama-cpp-server`; the agent calls the OpenAI API instead.
-
 | Piece | Where it runs | Role |
 |---|---|---|
 | Orchestrator | Host (`uv run`) | Starts services, prepares workspaces, launches agents, scores checks, writes JSON |
@@ -51,23 +49,30 @@ OpenAI profile skips `llama-cpp-server`; the agent calls the OpenAI API instead.
 | `openclaw-gateway` | Container (compose) | Long-lived gateway + Control UI on `:18789` |
 | Agent run | Ephemeral container | Executes one task against `/workspace`, then exits |
 | `openclaw-benchmark` image | Custom Dockerfile | `alpine/openclaw:2026.6.9` + `pytest` / `pip` / `uv` for in-container verification |
-| OpenAI | External API | Reference baseline when using the `openai` profile |
+| OpenAI* | External API | Reference baseline when using the `openai` profile |
+
+**OpenAI profile skips `llama-cpp-server`; the agent calls the OpenAI API instead.*
 
 # 3.0 Setup
 
-Ensure Docker is installed on your system as we'll be using it to host vLLM, llama.cpp endpoints and the OpenClaw gateway. For my development setup, I'm on WSL2 using [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) with:
+Ensure Docker is installed on your system as we'll be using it to host vLLM, llama.cpp endpoints and the OpenClaw gateway. For my development setup, I'm on WSL 2 using [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) with:
 - Docker version 29.6.1, build 8900f1d
 - Docker Compose version v5.3.0
+- a beat up MSI Laptop with*:
+  - NumberOfLogicalProcessors (threads): 12
+  - NumberOfCores (physical units): 8
 
 Next, set up Python dependencies by installing [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 ```bash
 uv venv
-source .venv/bin/activate # WSL2
+source .venv/bin/activate # WSL 2
 # .\.venv\Scripts\activate.bat # Windows CMD
 
 uv sync --group dev
 ```
+
+**I ran `wmic cpu get NumberOfCores,NumberOfLogicalProcessors` in the CMD to find this*
 
 # 4.0 Run Benchmarks
 
@@ -93,12 +98,21 @@ bash scripts/download_models.sh q4
 
 For the `openai` profile, set `OPENAI_API_KEY` in `.env`.
 
-| Profile | Model backend | Profile YAML | OpenClaw config (written to `.openclaw/<profile>/openclaw.json`) |
-|---|---|---|---|
-| `llamacpp_gguf_q4` | llama.cpp (Q4) | `configs/llamacpp_gguf_q4.yaml` | Generated from profile YAML via [`build_openclaw_config.py`](scripts/build_openclaw_config.py) |
-| `llamacpp_gguf_q5` | llama.cpp (Q5) | `configs/llamacpp_gguf_q5.yaml` | Generated from profile YAML via [`build_openclaw_config.py`](scripts/build_openclaw_config.py) |
-| `llamacpp_gguf_q8` | llama.cpp (Q8) | `configs/llamacpp_gguf_q8.yaml` | Generated from profile YAML via [`build_openclaw_config.py`](scripts/build_openclaw_config.py) |
-| `openai` | OpenAI API | `configs/openai_baseline.yaml` | Generated from profile YAML via [`build_openclaw_config.py`](scripts/build_openclaw_config.py) |
+Below are example profile permutations. Each YAML is a self-contained run config: same model family, different serving knobs.
+
+| Profile | What changes | Profile YAML |
+|---|---|---|
+| `llamacpp_gguf_q4` | Q4_K_M GGUF | `configs/llamacpp_gguf_q4.yaml` |
+| `llamacpp_gguf_q5` | Q5_K_M GGUF | `configs/llamacpp_gguf_q5.yaml` |
+| `llamacpp_gguf_q8` | Q8_0 GGUF baseline (`n_batch=512`) | `configs/llamacpp_gguf_q8.yaml` |
+| `llamacpp_gguf_q8_nbatch_128` | Q8 + `n_batch=128` | `configs/llamacpp_gguf_q8_nbatch_128.yaml` |
+| `llamacpp_gguf_q8_nbatch_1024` | Q8 + `n_batch=1024` (best local) | `configs/llamacpp_gguf_q8_nbatch_1024.yaml` |
+| `llamacpp_gguf_q8_nbatch_2048` | Q8 + `n_batch=2048` | `configs/llamacpp_gguf_q8_nbatch_2048.yaml` |
+| `llamacpp_gguf_q8_kv_cache_type_q4_0` | Q8 + KV cache `q4_0` | `configs/llamacpp_gguf_q8_kv_cache_type_q4_0.yaml` |
+| `llamacpp_gguf_q8_kv_cache_type_q8_0` | Q8 + KV cache `q8_0` | `configs/llamacpp_gguf_q8_kv_cache_type_q8_0.yaml` |
+| `openai` | OpenAI `gpt-4o-mini` reference | `configs/openai_baseline.yaml` |
+
+OpenClaw config is generated into `.openclaw/<profile>/openclaw.json` from the profile YAML via [`build_openclaw_config.py`](scripts/build_openclaw_config.py).
 
 The orchestrator and default `setup_openclaw_agent.sh` flow both pass the profile YAML above. The container reads the generated `.openclaw/<profile>/openclaw.json`, not the YAML directly.
 
