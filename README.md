@@ -13,6 +13,46 @@ The goal is to **measure how serving and runtime settings affect agent outcomes,
 - Raw performance logs are found [here](benchmarks/results/).
 - Analysis notebooks live in [`notebooks/`](notebooks/) and all the resources I used to prep for this endeavour can be found in [`RESOURCES.md`](RESOURCES.md).
 
+## Architecture
+
+All inference and agent runtime path through Docker. The host only runs the Python orchestrator (`uv`) and mounts local config, models, workspaces, and results.
+
+```mermaid
+sequenceDiagram
+  participant Orch as Orchestrator<br/>run_openclaw_benchmark.py
+  participant Llama as llama-cpp-server<br/>:8080
+  participant Gateway as openclaw-gateway<br/>:18789
+  participant Agent as openclaw agent<br/>ephemeral container
+  participant WS as Workspace<br/>.openclaw/profile/
+  participant Out as Results JSON
+
+  Note over Orch,Gateway: Setup once per profile
+  Orch->>Llama: start_llama_cpp_server.sh<br/>mount models/*.gguf
+  Orch->>Gateway: setup_openclaw_agent.sh<br/>compose up + openclaw.json
+  Gateway-->>Orch: healthz / readyz OK
+
+  Note over Orch,Out: Per task
+  Orch->>WS: prepare TASK.md, AGENTS.md, TOOLS.md
+  Orch->>Agent: docker run openclaw agent --local
+  Agent->>WS: read / write / exec tools
+  Agent->>Llama: LLM calls via host.docker.internal:8080
+  Agent->>WS: optional benchmark_verify
+  Agent-->>Orch: JSON transcript + metrics
+  Orch->>WS: run success_checks
+  Orch->>Out: write result JSON
+```
+
+OpenAI profile skips `llama-cpp-server`; the agent calls the OpenAI API instead.
+
+| Piece | Where it runs | Role |
+|---|---|---|
+| Orchestrator | Host (`uv run`) | Starts services, prepares workspaces, launches agents, scores checks, writes JSON |
+| `llama-cpp-server` | Container | Serves GGUF models on `:8080`; OpenClaw reaches it via `host.docker.internal` |
+| `openclaw-gateway` | Container (compose) | Long-lived gateway + Control UI on `:18789` |
+| Agent run | Ephemeral container | Executes one task against `/workspace`, then exits |
+| `openclaw-benchmark` image | Custom Dockerfile | `alpine/openclaw:2026.6.9` + `pytest` / `pip` / `uv` for in-container verification |
+| OpenAI | External API | Reference baseline when using the `openai` profile |
+
 # 3.0 Setup
 
 Ensure Docker is installed on your system as we'll be using it to host vLLM, llama.cpp endpoints and the OpenClaw gateway. For my development setup, I'm on WSL2 using [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) with:
