@@ -6,8 +6,47 @@ import { promisify } from "node:util";
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
 
 const execAsync = promisify(exec);
-const DEFAULT_WORKSPACE = "/workspace";
 const DEFAULT_CHECKS_PATH = "/workspace/TASK_CHECKS.json";
+const ACTIVE_TASK_HINT_PATH = "/workspace/.benchmark-active-task.json";
+
+function readActiveTaskHint() {
+  if (!existsSync(ACTIVE_TASK_HINT_PATH)) {
+    return null;
+  }
+  try {
+    const data = JSON.parse(readFileSync(ACTIVE_TASK_HINT_PATH, "utf8"));
+    if (data && typeof data.checks_path === "string") {
+      const checksPath = path.resolve(String(data.checks_path));
+      const workspace = path.resolve(
+        String(data.task_path || path.dirname(data.checks_path)),
+      );
+      return { checksPath, workspace };
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function resolveBenchmarkPaths(params) {
+  const explicitWorkspace = params.workspace
+    ? path.resolve(String(params.workspace))
+    : null;
+  let checksPath;
+  if (params.checks_path) {
+    checksPath = path.resolve(String(params.checks_path));
+  } else if (explicitWorkspace) {
+    checksPath = path.join(explicitWorkspace, "TASK_CHECKS.json");
+  } else {
+    const hint = readActiveTaskHint();
+    if (hint) {
+      return hint;
+    }
+    checksPath = DEFAULT_CHECKS_PATH;
+  }
+  const workspace = explicitWorkspace ?? path.dirname(checksPath);
+  return { checksPath, workspace };
+}
 
 function resolveInsideWorkspace(workspace, relativePath) {
   const resolved = path.resolve(workspace, relativePath);
@@ -110,16 +149,21 @@ export default definePluginEntry({
         type: "object",
         additionalProperties: false,
         properties: {
+          workspace: {
+            type: "string",
+            description:
+              "Task workspace directory for check cwd and relative paths. Defaults to the parent directory of checks_path.",
+          },
           checks_path: {
             type: "string",
-            description: "Path to TASK_CHECKS.json. Defaults to /workspace/TASK_CHECKS.json.",
+            description:
+              "Path to TASK_CHECKS.json. Defaults to <workspace>/TASK_CHECKS.json when workspace is set, otherwise the active task hint at /workspace/.benchmark-active-task.json, then /workspace/TASK_CHECKS.json.",
           },
         },
       },
       async execute(_toolCallId, params, signal) {
         signal?.throwIfAborted();
-        const checksPath = path.resolve(String(params.checks_path || DEFAULT_CHECKS_PATH));
-        const workspace = DEFAULT_WORKSPACE;
+        const { checksPath, workspace } = resolveBenchmarkPaths(params);
         const checks = loadChecks(checksPath);
         const results = [];
         for (const check of checks) {

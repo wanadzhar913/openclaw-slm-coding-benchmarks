@@ -2,7 +2,7 @@
 
 - read
   Parameters:
-    - path (required): Path to the file to read.
+    - path (required): Path to the file to read. Must be a file path (e.g. `/workspace/simple_hello/TASK.md`), not a directory.
 
 - write
   Parameters:

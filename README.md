@@ -1,10 +1,10 @@
-# 1.0 Introduction
+# 1.0 Benchmarking SLM Coding Agents with OpenClaw 🦞
 
-This repo benchmarks coding agents running through [OpenClaw](https://docs.openclaw.ai/) 🦞 against a fixed set of tasks. Local runs use `llama.cpp` to serve `Qwen3.5-0.8B` GGUF models on CPU; an OpenAI `gpt-4o-mini` profile serves as a reference baseline.
+This repo benchmarks small language model (SLM) coding agents running through [OpenClaw](https://docs.openclaw.ai/) 🦞 against a fixed set of tasks. Local runs use `llama.cpp` to serve `Qwen3.5-0.8B` GGUF models on CPU; an OpenAI `gpt-4o-mini` profile serves as a reference baseline.
 
 The goal is to **measure how serving and runtime settings affect agent outcomes, not just raw inference speed.** Each profile runs the same five tasks, records wall time, token usage, tool calls, LLM rounds, and pass/fail checks, then writes results to [`benchmarks/results/`](benchmarks/results/). 
 
-# 2.0 TLDR
+# 2.0 TLDR 📝
 
 - Here's the [writeup](WRITEUP.md) for findings, methodology and tuning iterations.
 - How to run the project: Start with [3.0 Setup](#30-setup) to install dependencies, then [4.0 Run Benchmarks](#40-run-benchmarks) to execute a profile.
@@ -53,7 +53,7 @@ sequenceDiagram
 
 **OpenAI profile skips `llama-cpp-server`; the agent calls the OpenAI API instead.*
 
-# 3.0 Setup
+# 3.0 Setup 🛠️
 
 Ensure Docker is installed on your system as we'll be using it to host vLLM, llama.cpp endpoints and the OpenClaw gateway. For my development setup, I'm on WSL 2 using [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) with:
 - Docker version 29.6.1, build 8900f1d
@@ -74,7 +74,7 @@ uv sync --group dev
 
 **I ran `wmic cpu get NumberOfCores,NumberOfLogicalProcessors` in the CMD to find this*
 
-# 4.0 Run Benchmarks
+# 4.0 Run Benchmarks 🏃🏻‍♀️
 
 The recommended entry point is the Python orchestrator at [`src/run_openclaw_benchmark.py`](src/run_openclaw_benchmark.py). It handles:
 
@@ -153,26 +153,68 @@ Useful flags:
 | `--workspaces-dir` | Override workspace root (default: `.openclaw/<profile>/workspace`) |
 | `--ephemeral-workspaces` | Use temporary workspaces and delete them after each task |
 | `--skip-setup` | Reuse existing llama.cpp / OpenClaw services and state |
+| `--agent-mode` | `single` (default) or `multi` (coordinator delegates to planner/coder/verifier via OpenClaw `sessions_send`) |
+
+### Multi-agent mode
+
+Multi-agent runs use OpenClaw-native isolated agents (`agents.list` with separate `agentDir` and persona workspaces). The harness still mounts one task project at `/workspace`; a **coordinator** agent delegates to **planner**, **coder**, and **verifier** using `sessions_send`.
+
+```bash
+# Multi-agent benchmark (same task set, mode-qualified results JSON)
+uv run src/run_openclaw_benchmark.py --config configs/openai_baseline.yaml --agent-mode multi
+
+# Single task, multi-agent
+uv run src/run_openclaw_benchmark.py --config configs/llamacpp_gguf_q8.yaml --agent-mode multi --task-id simple_hello
+```
+
+Setup writes role personas under `.openclaw/<profile>/workspace-<role>/` and records the mode in `.openclaw/<profile>/openclaw.json` (`benchmark.agent_mode`). Results are written as `benchmarks/results/<config_stem>__<mode>__...json` so single- and multi-agent runs do not overwrite each other.
+
+Role prompts live in [`configs/AGENTS.coordinator.md`](configs/AGENTS.coordinator.md), [`configs/AGENTS.planner.md`](configs/AGENTS.planner.md), [`configs/AGENTS.coder.md`](configs/AGENTS.coder.md), and [`configs/AGENTS.verifier.md`](configs/AGENTS.verifier.md).
+
+```mermaid
+sequenceDiagram
+  participant Orch as Orchestrator
+  participant Coord as coordinator agent
+  participant Plan as planner agent
+  participant Code as coder agent
+  participant Ver as verifier agent
+  participant WS as /workspace task files
+
+  Orch->>Coord: openclaw agent --agent coordinator
+  Coord->>Plan: sessions_send(agentId planner)
+  Plan->>WS: read TASK.md / inspect files
+  Plan-->>Coord: numbered plan
+  Coord->>Code: sessions_send(agentId coder)
+  Code->>WS: edit / exec
+  Code-->>Coord: implementation summary
+  Coord->>Ver: sessions_send(agentId verifier)
+  Ver->>WS: exec + benchmark_verify
+  Ver-->>Coord: pass/fail
+  Coord-->>Orch: final summary
+```
 
 ## 4.3 Outputs
 
 After a run:
 
-- **Results JSON:** `benchmarks/results/<config_stem>__<task_id>__<complexity>.json` for single-task runs
+- **Results JSON:** `benchmarks/results/<config_stem>__<agent_mode>__<task_id>__<complexity>.json` for single-task runs
   - Per-task metrics: wall time, token usage, tool calls, success checks, transcript
-  - Example: `benchmarks/results/llamacpp_gguf_q4__simple_hello__simple.json`
-  - Full-profile runs use `benchmarks/results/<config_stem>__all_tasks.json`
+  - Example: `benchmarks/results/openai_baseline__single__simple_hello__simple.json`
+  - Multi-agent example: `benchmarks/results/openai_baseline__multi__all_tasks.json`
+  - Full-profile runs use `benchmarks/results/<config_stem>__<agent_mode>__all_tasks.json`
+  - Legacy runs without a mode segment may still exist as `<config_stem>__all_tasks.json`
 - **Task workspaces:** `.openclaw/<profile>/workspace/<task_id>/`
   - Contains `TASK.md`, `AGENTS.md`, `TOOLS.md`, and any files created by the agent
   - Example: `.openclaw/llamacpp_gguf_q4/workspace/simple_hello/hello.py`
 
 Available benchmark tasks:
 
-- `simple_hello`
-- `medium_two_sum`
-- `medium_openai_human_eval_77`
-- `complex_refactor`
-- `multifiletest_stock`
+- [`simple_hello`](/benchmarks/tasks/simple_hello.yaml)
+- [`medium_two_sum`](/benchmarks/tasks/medium_two_sum.yaml)
+- [`medium_openai_human_eval_0`](/benchmarks/tasks/medium_openai_human_eval_0.yaml)
+- [`medium_openai_human_eval_77`](/benchmarks/tasks/medium_openai_human_eval_77.yaml)
+- [`complex_refactor`](/benchmarks/tasks/complex_refactor.yaml)
+- [`complex_multifiletest_stock`](/benchmarks/tasks/complex_multifiletest_stock.yaml)
 
 ## 4.4 Manual setup (optional)
 
@@ -202,16 +244,19 @@ bash scripts/start_llama_cpp_server.sh configs/llamacpp_gguf_q8.yaml
 bash scripts/setup_openclaw_agent.sh llamacpp_gguf_q8
 
 # OpenAI baseline
-bash scripts/setup_openclaw_agent.sh openai
+bash scripts/setup_openclaw_agent.sh openai configs/openai_baseline.yaml multi
 ```
 
-To use the static llama.cpp OpenClaw template instead of the generated config:
+Multi-agent setup passes `multi` as the third argument (or set `OPENCLAW_AGENT_MODE=multi`). Single-agent remains the default when omitted.
+
+To use a static OpenClaw JSON template instead of the generated config (see [Optional static OpenClaw JSON templates](#optional-static-openclaw-json-templates)):
 
 ```bash
 bash scripts/setup_openclaw_agent.sh llamacpp_gguf_q8 configs/openclaw.llamacpp.json
+bash scripts/setup_openclaw_agent.sh openai configs/openclaw.openai.json
 ```
 
-Setup writes config and state under `.openclaw/<profile>/`, mounts `.openclaw/<profile>/workspace` as `/workspace` in the container, and for non-OpenAI profiles copies `configs/AGENTS.md` and `configs/TOOLS.md` into the workspace. On success, the script prints the Control UI dashboard URL (with token) and WebSocket endpoint.
+Setup writes config and state under `.openclaw/<profile>/`, mounts `.openclaw/<profile>/workspace` as `/workspace` in the container, and for single-agent local profiles copies `configs/AGENTS.md` and `configs/TOOLS.md` into the profile workspace. Multi-agent setup also installs role personas under `.openclaw/<profile>/workspace-<role>/`. On success, the script prints the Control UI dashboard URL (with token) and WebSocket endpoint.
 
 Reprint the dashboard URL and token later:
 
@@ -233,7 +278,7 @@ Then run:
 bash scripts/start_vllm_cpu_server.sh configs/vllm_w4a16_autoround_gptq.yaml
 ```
 
-# 5.0 Teardown
+# 5.0 Teardown 🥲
 
 Stop services when you are finished benchmarking or debugging. The orchestrator stops llama.cpp automatically if it started that server for a run; manually started services need to be stopped yourself.
 

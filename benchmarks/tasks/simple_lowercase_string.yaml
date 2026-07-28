@@ -1,0 +1,15 @@
+id: simple_lowercase_string
+complexity: simple
+prompt: |
+  Write a Python module lowercase_string.py with a function:
+    def lowercase_string(s: str) -> str
+  that returns the string s with all characters lowercased.
+  Include a simple test in the same file using assert statements.
+  Run: python3 lowercase_string.py
+success_checks:
+  - type: file_exists
+    path: lowercase_string.py
+  - type: command_succeeds
+    command: python3 lowercase_string.py
+  - type: command_succeeds
+    command: python3 -c "from lowercase_string import lowercase_string; assert lowercase_string('Hello') == 'hello'; assert lowercase_string('ABC') == 'abc'; assert lowercase_string('MiXeD Case') == 'mixed case'"

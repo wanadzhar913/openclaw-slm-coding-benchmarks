@@ -1,4 +1,4 @@
-# 7.0 Resources
+# Resources
 
 Some helpful resources I found along the way.
 
@@ -9,6 +9,7 @@ Some helpful resources I found along the way.
 - [Bug: Infinite Tool Call Loops @ GitHub Issue](https://github.com/openclaw/openclaw/issues/9912)
 - [Configuration — agents](https://docs.openclaw.ai/gateway/config-agents/)
 - [Installing extra python packages](hhttps://docs.openclaw.ai/install/docker/#environment-variables)
+- [Debugging OpenClaw in Practice: When ClawHub Skills Don’t Load and QQ Bot Can Receive Messages but Can’t Reply](https://medium.com/@gymayong/debugging-openclaw-in-practice-when-clawhub-skills-dont-load-and-qq-bot-can-receive-messages-but-8f8fba0da250?sharedUserId=adzhar.faiq)
 
 ## Serving Engines
 - [vLLM [CPU]](https://docs.vllm.ai/en/stable/getting_started/installation/cpu/#pre-built-images)
@@ -24,7 +25,7 @@ Some helpful resources I found along the way.
 
 ## Datasets
 - [openai/openai_humaneval](https://huggingface.co/datasets/openai/openai_humaneval) - This handwritten dataset includes 164 Python programming problems with a function sig- nature, docstring, body, and several unit tests.
-- For multi-file, unit test generation coding tasks, we took a sample question from the [MultiFileTest paper](https://arxiv.org/html/2502.06556v5) based on Scenario 1: Vanilla Unit Test Generation (Section 3: Unit Test Generation). We chose the Python [stock](https://github.com/YiboWANG214/ProjectTest/tree/main/dataset/Python/stock) problem due to it being relatively short. We also use adapt their [prompt](https://github.com/YiboWANG214/ProjectTest/blob/main/ProjectTest/Python/original_prompt.json#L115). Much like the paper, we benchmarked on Execution Rate (the percentage of projects in which the generated test suites compile/execute successfully) and Coverage Rate (`pytest ... --cov=my_package`). However, we leave out Correctness Rate due to complexity.
+- [MultiFileTest paper](https://arxiv.org/html/2502.06556v5) - For multi-file, unit test generation coding tasks, we took a sample question from this paper based on Scenario 1: Vanilla Unit Test Generation (Section 3: Unit Test Generation). We chose the Python [stock](https://github.com/YiboWANG214/ProjectTest/tree/main/dataset/Python/stock) problem due to it being relatively short. We also use adapt their [prompt](https://github.com/YiboWANG214/ProjectTest/blob/main/ProjectTest/Python/original_prompt.json#L115). Much like the paper, we benchmarked on Execution Rate (the percentage of projects in which the generated test suites compile/execute successfully) and Coverage Rate (`pytest ... --cov=my_package`). However, we leave out Correctness Rate due to complexity.
 - **Special mention:** [SWE-bench Datasets](https://www.swebench.com/SWE-bench/guides/datasets/) - SWE-bench offers multiple datasets for evaluating language models on software engineering tasks. We initially wanted to use a sample task from [SWE-bench/SWE-bench](https://huggingface.co/datasets/SWE-bench/SWE-bench) on 🤗 (which is their full benchamrk from diverse repositories) but decided that it would be too complex as we'd have to download the specific repository (at a specific commit hash) to our machine. Also, it's worth noting that SWE-bench uses a [Docker-based evaluation harness](https://www.swebench.com/SWE-bench/guides/docker_setup/) to ensure consistent, reproducible results across different platforms. This containerized approach would've eliminated environment discrepancies and provides isolated environments for each evaluation task. Hindsight is 20/20, after all!
 
 ## Prompt Engineering

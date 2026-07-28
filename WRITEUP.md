@@ -38,6 +38,47 @@ I tried adding an explicit `PLAN.md` step for task decomposition, but the local 
 
 I removed that step and kept the instruction loop in [`AGENTS.md`](/configs/AGENTS.md) simpler.
 
+### Multi-Agent Setup and Workspace Failures
+
+Setting up the multi-agent system was substantially harder than the single-agent harness. OpenClaw gives the coordinator, planner, coder, and verifier separate persona workspaces and session state. However, the benchmark task itself must remain in one shared directory, `.openclaw/<profile>/workspace/<task_id>/`, mounted in the containers as `/workspace/<task_id>/`. Getting those two workspace models to cooperate was the main difficulty.
+
+The first implementation relied too heavily on prompt instructions. Although the coordinator told the coder to use `/workspace/<task_id>/`, the coder's configured workspace was `.openclaw/<profile>/workspace-coder/`. It therefore created files under `workspace-coder/<task_id>/`, while the verifier and host-side checks looked under the shared task workspace. This produced misleading import and missing-file failures even when the generated implementation itself was correct:
+
+```text
+Traceback (most recent call last):
+
+File "<string>", line 1, in <module>
+
+ModuleNotFoundError: No module named 'has_close_elements'
+
+
+FAILED: command_succeeds python3 has_close_elements.py: Command failed: python3 has_close_elements.py
+
+python3: can't open file '/workspace/has_close_elements.py': [Errno 2] No such file or directory
+
+{
+  "status": "error",
+  "tool": "read",
+  "error": "ENOENT: no such file or directory, access '/workspace/simple_hello/hello.py'"
+}
+```
+
+The root cause had two parts:
+
+1. `benchmark_verify` originally hard-coded both `/workspace/TASK_CHECKS.json` and `cwd=/workspace`. Multi-agent checks actually live at `/workspace/<task_id>/TASK_CHECKS.json`, so imports and commands ran from the wrong directory.
+2. Prompting alone did not change the coder's real persona workspace. The coder could still write a valid file into a directory that the verifier never inspected.
+
+What worked was making task placement a harness invariant rather than relying only on the model:
+
+- The harness creates task-specific symlinks in the planner, coder, and verifier persona workspaces. For example, `workspace-coder/simple_hello` points to the shared `workspace/simple_hello` directory.
+- The harness writes `/workspace/.benchmark-active-task.json`, which records the active task path and its `TASK_CHECKS.json`.
+- `benchmark_verify` now derives its command working directory from the checks file's parent, accepts explicit `workspace` and `checks_path` parameters, and uses the active-task hint as a fallback.
+- Every coordinator message repeats the exact task path. The coder is told to write only beneath that path, and the verifier is told to call `benchmark_verify` with `/workspace/<task_id>/TASK_CHECKS.json`.
+- The coordinator stops after the first passing verifier response and allows at most one coder/verifier retry, avoiding the repeated success-message loop that previously added several minutes.
+- Gateway responses are normalized from `{ "result": { "payloads": ..., "meta": ... } }` before transcript, usage, and completion scoring. This fixed runs where host checks passed but `agent_completed`, tool counts, and `task_success` were reported incorrectly.
+
+The final OpenAI multi-agent run confirms that this arrangement works: `simple_hello` completed in 19.877 seconds, all 4 checks passed, the coordinator exited cleanly with code 0, and the recorded delegation messages contained the correct task and checks paths. The key lesson was that multi-agent reliability required filesystem-level sharing, explicit verification paths, and a strict completion protocol; role prompts alone were not sufficient.
+
 ## 2. Baseline Measurements and Methodology
 
 ### Tasks (Coding Challenges)
@@ -162,5 +203,4 @@ The best local configuration was `llamacpp_gguf_q8_nbatch_1024`, which passed 3/
 - Retest vLLM AWQ/GPTQ on a machine with more CPU cores, RAM, or GPU acceleration. The local laptop was not enough for a fair comparison.
 - Add repeated runs per profile to separate real improvements from stochastic agent behavior.
 - Improve the benchmark success contract so "all checks passed but task failed" cannot happen silently.
-- Try a planner-coder-verifier architecture: planner creates a short task plan, coder makes edits, verifier runs tests and `benchmark_verify`, then loops only when needed.
 - Would also allocate more time and scrutiny into analyzing results for this study.

@@ -11,7 +11,7 @@ import subprocess
 import sys
 import time
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from dotenv import load_dotenv
@@ -38,6 +38,196 @@ TOOLS_TEMPLATE = ROOT / "configs" / "TOOLS.md"
 LLAMA_START_SCRIPT = ROOT / "scripts" / "start_llama_cpp_server.sh"
 OPENCLAW_SETUP_SCRIPT = ROOT / "scripts" / "setup_openclaw_agent.sh"
 MAX_AGENT_TIMEOUT_SECONDS = 300
+VALID_AGENT_MODES = frozenset({"single", "multi"})
+OPENCLAW_GATEWAY_URL = os.environ.get(
+    "OPENCLAW_GATEWAY_URL", "ws://127.0.0.1:18789"
+)
+BENCHMARK_ACTIVE_TASK_FILE = ".benchmark-active-task.json"
+MULTI_AGENT_TASK_ROLES = ("planner", "coder", "verifier")
+ROLE_AGENT_TEMPLATES = {
+    "coordinator": ROOT / "configs" / "AGENTS.coordinator.md",
+    "planner": ROOT / "configs" / "AGENTS.planner.md",
+    "coder": ROOT / "configs" / "AGENTS.coder.md",
+    "verifier": ROOT / "configs" / "AGENTS.verifier.md",
+}
+
+
+def resolve_agent_mode(cfg: dict[str, Any], cli_mode: str | None = None) -> str:
+    mode = cli_mode or (cfg.get("openclaw") or {}).get("agent_mode") or "single"
+    mode = str(mode).strip().lower()
+    if mode not in VALID_AGENT_MODES:
+        raise ValueError(f"Invalid agent_mode {mode!r}; expected one of {sorted(VALID_AGENT_MODES)}")
+    return mode
+
+
+BENCHMARK_HARNESS_META_FILE = "benchmark-harness.json"
+
+
+def benchmark_harness_meta_path(state_dir: Path) -> Path:
+    return state_dir / BENCHMARK_HARNESS_META_FILE
+
+
+def read_installed_agent_mode(state_dir: Path) -> str:
+    meta_path = benchmark_harness_meta_path(state_dir)
+    if meta_path.is_file():
+        installed = json.loads(meta_path.read_text(encoding="utf-8"))
+        mode = str(installed.get("agent_mode") or "single").strip().lower()
+        if mode in VALID_AGENT_MODES:
+            return mode
+
+    openclaw_json = state_dir / "openclaw.json"
+    if openclaw_json.is_file():
+        installed = json.loads(openclaw_json.read_text(encoding="utf-8"))
+        benchmark = installed.get("benchmark") or {}
+        mode = str(benchmark.get("agent_mode") or "single").strip().lower()
+        if mode in VALID_AGENT_MODES:
+            return mode
+    return "single"
+
+
+def validate_installed_agent_mode(state_dir: Path, requested_mode: str) -> None:
+    installed_mode = read_installed_agent_mode(state_dir)
+    if installed_mode != requested_mode:
+        raise RuntimeError(
+            f"OpenClaw state at {state_dir} was configured for agent_mode={installed_mode!r}, "
+            f"but this run requested agent_mode={requested_mode!r}. "
+            "Re-run without --skip-setup or run setup_openclaw_agent.sh with the matching mode."
+        )
+
+
+def resolve_entry_agent_id(agent_mode: str) -> str:
+    return "coordinator" if agent_mode == "multi" else "main"
+
+
+def build_coordinator_message(
+    workspace: Path, container_workspace: PurePosixPath = PurePosixPath("/workspace")
+) -> str:
+    task_md = (workspace / "TASK.md").read_text(encoding="utf-8").strip()
+    if not task_md:
+        raise RuntimeError(f"Task message is empty: {workspace / 'TASK.md'}")
+    checks_path = f"{container_workspace}/TASK_CHECKS.json"
+    task_id = container_workspace.name
+    return (
+        "You are the benchmark coordinator. "
+        f"The shared task project is mounted at {container_workspace} for every role.\n"
+        f"Task checks file: {checks_path}\n\n"
+        f"Task brief from {container_workspace}/TASK.md:\n\n{task_md}\n\n"
+        "When delegating with sessions_send, repeat the exact shared task path in every message. "
+        "Tell each role to read file paths only (never pass a directory to read):\n"
+        f"- planner: read {container_workspace}/TASK.md, then any existing files under "
+        f"{container_workspace}/, and return a numbered plan\n"
+        f"- coder: read {container_workspace}/TASK.md, implement under {container_workspace}/. "
+        f"The coder workspace also has a symlink `{task_id}/` pointing at the shared task; "
+        f"use either `{task_id}/file.py` or `{container_workspace}/file.py` for all "
+        f"read/write/edit/exec paths\n"
+        f"- verifier: read {container_workspace}/TASK.md, inspect files under "
+        f"{container_workspace}/, and call "
+        f'benchmark_verify({{ checks_path: "{checks_path}" }})\n\n'
+        "Delegate with sessions_send to planner, then coder, then verifier. "
+        "Follow your AGENTS.md workflow, including at most one coder/verifier retry on failure. "
+        "When the verifier confirms all checks passed, stop immediately with a brief summary."
+    )
+
+
+def write_benchmark_active_task(
+    state_dir: Path,
+    *,
+    task_id: str,
+    container_workspace: PurePosixPath,
+) -> Path:
+    gateway_workspace = state_dir / "workspace"
+    gateway_workspace.mkdir(parents=True, exist_ok=True)
+    active_task = {
+        "task_id": task_id,
+        "task_path": str(container_workspace),
+        "checks_path": f"{container_workspace}/TASK_CHECKS.json",
+    }
+    path = gateway_workspace / BENCHMARK_ACTIVE_TASK_FILE
+    path.write_text(json.dumps(active_task, indent=2) + "\n", encoding="utf-8")
+    return path
+
+
+def _replace_symlink(link: Path, target: Path) -> None:
+    if link.is_symlink() or link.exists():
+        if link.is_symlink() and link.resolve() == target.resolve():
+            return
+        if link.is_dir() and not link.is_symlink():
+            raise RuntimeError(f"Cannot replace non-symlink directory with symlink: {link}")
+        link.unlink()
+    link.symlink_to(target, target_is_directory=target.is_dir())
+
+
+def prepare_multi_agent_task_links(
+    state_dir: Path,
+    workspace: Path,
+    *,
+    task_id: str,
+    container_workspace: PurePosixPath,
+) -> None:
+    """Expose the shared task tree to role persona workspaces and benchmark_verify."""
+    write_benchmark_active_task(
+        state_dir,
+        task_id=task_id,
+        container_workspace=container_workspace,
+    )
+    task_host = workspace.resolve()
+    for role in MULTI_AGENT_TASK_ROLES:
+        role_dir = state_dir / f"workspace-{role}"
+        role_dir.mkdir(parents=True, exist_ok=True)
+        _replace_symlink(role_dir / task_id, task_host)
+
+
+def multi_agent_container_workspace(workspace: Path, state_dir: Path) -> PurePosixPath:
+    """Map a task directory into the workspace root mounted by the gateway."""
+    gateway_workspace = (state_dir / "workspace").resolve()
+    try:
+        relative_workspace = workspace.resolve().relative_to(gateway_workspace)
+    except ValueError as exc:
+        raise RuntimeError(
+            "Multi-agent workspaces must be inside the gateway workspace "
+            f"{gateway_workspace}; got {workspace.resolve()}."
+        ) from exc
+    return PurePosixPath("/workspace") / relative_workspace.as_posix()
+
+
+def resolve_gateway_container_id() -> str:
+    """Return the running Compose gateway container used for shared networking."""
+    proc = subprocess.run(
+        [
+            "docker",
+            "compose",
+            "-f",
+            "docker-compose.yml",
+            "-f",
+            "docker-compose.extra.yml",
+            "ps",
+            "-q",
+            "openclaw-gateway",
+        ],
+        cwd=ROOT / "openclaw",
+        capture_output=True,
+        text=True,
+    )
+    container_id = proc.stdout.strip()
+    if proc.returncode != 0 or not container_id:
+        details = proc.stderr.strip() or "gateway container is not running"
+        raise RuntimeError(f"Could not resolve OpenClaw gateway container: {details}")
+    return container_id
+
+
+def resolve_gateway_token(state_dir: Path) -> str:
+    openclaw_json = state_dir / "openclaw.json"
+    if openclaw_json.is_file():
+        installed = json.loads(openclaw_json.read_text(encoding="utf-8"))
+        token = ((installed.get("gateway") or {}).get("auth") or {}).get("token")
+        if token:
+            return str(token)
+    env_token = os.environ.get("OPENCLAW_GATEWAY_TOKEN")
+    if env_token:
+        return env_token
+    raise RuntimeError(
+        f"Missing gateway token for multi-agent run; expected gateway.auth.token in {openclaw_json}"
+    )
 
 
 def state_dir_for_profile(profile: str) -> Path:
@@ -117,6 +307,7 @@ def ensure_openclaw_gateway(
     cfg: dict[str, Any],
     config_path: Path,
     *,
+    agent_mode: str = "single",
     skip_setup: bool = False,
 ) -> Path:
     profile = resolve_profile(cfg)
@@ -127,8 +318,9 @@ def ensure_openclaw_gateway(
         if not (state_dir / "openclaw.json").is_file():
             raise RuntimeError(
                 f"OpenClaw state not found at {state_dir}. "
-                f"Run without --skip-setup or execute: bash scripts/setup_openclaw_agent.sh {profile} {config_path}"
+                f"Run without --skip-setup or execute: bash scripts/setup_openclaw_agent.sh {profile} {config_path} {agent_mode}"
             )
+        validate_installed_agent_mode(state_dir, agent_mode)
         print(f"Skipping OpenClaw setup; using existing state at {state_dir}")
         return state_dir
 
@@ -137,14 +329,20 @@ def ensure_openclaw_gateway(
     if not config_path.is_file():
         raise RuntimeError(f"Missing benchmark config: {config_path}")
 
-    print(f"Starting OpenClaw gateway (profile={profile}, config={config_path.name})...")
+    print(
+        f"Starting OpenClaw gateway (profile={profile}, config={config_path.name}, agent_mode={agent_mode})..."
+    )
+    env = os.environ.copy()
+    env["OPENCLAW_AGENT_MODE"] = agent_mode
     subprocess.run(
-        ["bash", str(OPENCLAW_SETUP_SCRIPT), profile, str(config_path)],
+        ["bash", str(OPENCLAW_SETUP_SCRIPT), profile, str(config_path), agent_mode],
         check=True,
         cwd=ROOT,
+        env=env,
     )
     if not (state_dir / "openclaw.json").is_file():
         raise RuntimeError(f"OpenClaw setup completed but config was not written to {state_dir}")
+    validate_installed_agent_mode(state_dir, agent_mode)
     return state_dir
 
 
@@ -173,13 +371,26 @@ def reset_workspace(workspace: Path) -> None:
     workspace.mkdir(parents=True, exist_ok=True)
 
 
-def prepare_workspace(workspace: Path, task: dict[str, Any], agent_cfg: dict[str, Any] | None = None) -> None:
+def prepare_workspace(
+    workspace: Path,
+    task: dict[str, Any],
+    *,
+    agent_cfg: dict[str, Any] | None = None,
+    agent_mode: str = "single",
+) -> None:
     workspace.mkdir(parents=True, exist_ok=True)
 
-    agents_md = AGENTS_TEMPLATE.read_text(encoding="utf-8") if AGENTS_TEMPLATE.exists() else ""
-    extra = (agent_cfg or {}).get("system_prompt")
-    if extra:
-        agents_md = agents_md.strip() + "\n\n## Profile Instructions\n\n" + str(extra).strip() + "\n"
+    if agent_mode == "multi":
+        agents_md = (
+            "This workspace holds the benchmark task files mounted at /workspace. "
+            "Role-specific agents (planner, coder, verifier) are configured separately; "
+            "the coordinator orchestrates them via sessions_send.\n"
+        )
+    else:
+        agents_md = AGENTS_TEMPLATE.read_text(encoding="utf-8") if AGENTS_TEMPLATE.exists() else ""
+        extra = (agent_cfg or {}).get("system_prompt")
+        if extra:
+            agents_md = agents_md.strip() + "\n\n## Profile Instructions\n\n" + str(extra).strip() + "\n"
     (workspace / "AGENTS.md").write_text(agents_md, encoding="utf-8")
 
     if TOOLS_TEMPLATE.exists():
@@ -187,15 +398,21 @@ def prepare_workspace(workspace: Path, task: dict[str, Any], agent_cfg: dict[str
 
     complexity = str(task.get("complexity", "unknown")).lower()
     task_prompt = str(task["prompt"]).strip()
-    task_prompt = (
-        f"Task complexity: {complexity}\n\n"
-        f"{task_prompt}\n\n"
-        "Benchmark harness instruction:\n"
-        "First complete the task exactly as requested. Do not run verification before "
-        "making the required changes. After the task-specific verification command "
-        "succeeds, call benchmark_verify once. If benchmark_verify reports all checks "
-        "passed, stop immediately with a concise final summary.\n"
-    )
+    if agent_mode == "multi":
+        harness_instruction = (
+            "Benchmark harness instruction:\n"
+            "Complete the task as described. The coordinator will delegate planning, "
+            "implementation, and verification to dedicated role agents.\n"
+        )
+    else:
+        harness_instruction = (
+            "Benchmark harness instruction:\n"
+            "First complete the task exactly as requested. Do not run verification before "
+            "making the required changes. After the task-specific verification command "
+            "succeeds, call benchmark_verify once. If benchmark_verify reports all checks "
+            "passed, stop immediately with a concise final summary.\n"
+        )
+    task_prompt = f"Task complexity: {complexity}\n\n{task_prompt}\n\n{harness_instruction}"
     (workspace / "TASK.md").write_text(task_prompt, encoding="utf-8")
 
     checks_payload = {
@@ -213,7 +430,20 @@ def prepare_workspace(workspace: Path, task: dict[str, Any], agent_cfg: dict[str
         path.write_text(str(content), encoding="utf-8")
 
 
+def normalize_openclaw_response(response: dict[str, Any]) -> dict[str, Any]:
+    """Unwrap gateway JSON that nests agent output under result."""
+    if not response:
+        return response
+    result = response.get("result")
+    if isinstance(result, dict) and any(key in result for key in ("payloads", "meta", "text")):
+        normalized = dict(response)
+        normalized.update(result)
+        return normalized
+    return response
+
+
 def extract_usage(response: dict[str, Any]) -> tuple[int, int, int]:
+    response = normalize_openclaw_response(response)
     meta = response.get("meta") or {}
     agent_meta = meta.get("agentMeta") or {}
     usage = agent_meta.get("usage") or response.get("usage") or meta.get("usage") or {}
@@ -303,6 +533,7 @@ def estimate_llm_rounds_from_usage(agent_meta: dict[str, Any]) -> int:
 
 
 def extract_llm_rounds(response: dict[str, Any], *, state_dir: Path | None = None) -> int:
+    response = normalize_openclaw_response(response)
     meta = response.get("meta") or {}
     agent_meta = meta.get("agentMeta") or {}
     if not isinstance(agent_meta, dict):
@@ -328,6 +559,7 @@ def extract_llm_rounds(response: dict[str, Any], *, state_dir: Path | None = Non
 
 
 def extract_openclaw_meta(response: dict[str, Any]) -> dict[str, Any]:
+    response = normalize_openclaw_response(response)
     meta = response.get("meta") or {}
     tool_summary = meta.get("toolSummary") or {}
     completion = meta.get("completion") or {}
@@ -361,6 +593,7 @@ def extract_openclaw_meta(response: dict[str, Any]) -> dict[str, Any]:
 
 
 def extract_transcript(response: dict[str, Any]) -> list[dict[str, Any]]:
+    response = normalize_openclaw_response(response)
     transcript: list[dict[str, Any]] = []
     for item in response.get("payloads") or []:
         if isinstance(item, dict):
@@ -377,16 +610,38 @@ def parse_openclaw_response(stdout: str) -> dict[str, Any] | None:
     if not stdout:
         return None
     try:
-        return json.loads(stdout)
+        parsed = json.loads(stdout)
     except json.JSONDecodeError:
+        parsed = None
         for line in reversed(stdout.splitlines()):
             line = line.strip()
             if line.startswith("{"):
                 try:
-                    return json.loads(line)
+                    parsed = json.loads(line)
+                    break
                 except json.JSONDecodeError:
                     continue
-    return None
+        if parsed is None:
+            return None
+    return normalize_openclaw_response(parsed) if isinstance(parsed, dict) else parsed
+
+
+VERIFIER_PASS_MARKERS = (
+    "all benchmark checks passed",
+    "all checks passed",
+)
+
+
+def transcript_indicates_verifier_pass(
+    transcript: list[dict[str, Any]],
+    final_assistant_text: str = "",
+) -> bool:
+    for item in transcript:
+        content = str(item.get("content", "")).lower()
+        if any(marker in content for marker in VERIFIER_PASS_MARKERS):
+            return True
+    final_text = final_assistant_text.lower()
+    return any(marker in final_text for marker in VERIFIER_PASS_MARKERS)
 
 
 def did_openclaw_timeout(
@@ -421,6 +676,9 @@ def run_openclaw_task(
     cfg: dict[str, Any],
     task_id: str,
     profile: str,
+    agent_mode: str = "single",
+    agent_id: str = "main",
+    message: str | None = None,
 ) -> OpenClawRunResult:
     load_dotenv(ROOT / ".env")
 
@@ -437,7 +695,7 @@ def run_openclaw_task(
             flush=True,
         )
     model_ref = resolve_model_ref(cfg, state_dir)
-    session_key = f"bench-{profile}-{task_id}"
+    session_key = f"bench-{profile}-{task_id}-{agent_id}"
 
     if is_openai_profile(cfg):
         api_key_env = cfg["model"].get("api_key_env", "OPENAI_API_KEY")
@@ -446,34 +704,57 @@ def run_openclaw_task(
 
     ensure_openclaw_image()
 
+    container_workspace_mount = workspace.resolve()
+    gateway_container_id: str | None = None
+    if agent_mode == "multi":
+        multi_agent_container_workspace(workspace, state_dir)
+        container_workspace_mount = (state_dir / "workspace").resolve()
+        gateway_container_id = resolve_gateway_container_id()
+
     docker_cmd = [
         "docker",
         "run",
         "--rm",
-        "--add-host",
-        "host.docker.internal:host-gateway",
         "-v",
-        f"{workspace.resolve()}:/workspace",
+        f"{container_workspace_mount}:/workspace",
         "-v",
         f"{state_dir.resolve()}:/home/node/.openclaw",
     ]
+    if agent_mode == "multi":
+        docker_cmd.extend(
+            [
+                "--network",
+                f"container:{gateway_container_id}",
+                "-e",
+                f"OPENCLAW_GATEWAY_URL={OPENCLAW_GATEWAY_URL}",
+                "-e",
+                f"OPENCLAW_GATEWAY_TOKEN={resolve_gateway_token(state_dir)}",
+            ]
+        )
+    else:
+        docker_cmd.extend(["--add-host", "host.docker.internal:host-gateway"])
     for key in ("OPENAI_API_KEY", "OPENAI_BASE_URL"):
         if os.environ.get(key):
             docker_cmd.extend(["-e", f"{key}={os.environ[key]}"])
 
-    task_message = (workspace / "TASK.md").read_text(encoding="utf-8").strip()
+    task_message = message
+    if task_message is None:
+        task_message = (workspace / "TASK.md").read_text(encoding="utf-8").strip()
     if not task_message:
         raise RuntimeError(f"Task message is empty: {workspace / 'TASK.md'}")
 
-    docker_cmd.extend(
+    agent_cmd = [
+        OPENCLAW_IMAGE,
+        "node",
+        "openclaw.mjs",
+        "agent",
+    ]
+    if agent_mode != "multi":
+        agent_cmd.append("--local")
+    agent_cmd.extend(
         [
-            OPENCLAW_IMAGE,
-            "node",
-            "openclaw.mjs",
-            "agent",
-            "--local",
             "--agent",
-            "main",
+            agent_id,
             "--model",
             model_ref,
             "--session-key",
@@ -485,6 +766,7 @@ def run_openclaw_task(
             str(timeout_seconds),
         ]
     )
+    docker_cmd.extend(agent_cmd)
 
     start = time.perf_counter()
     proc = subprocess.run(docker_cmd, capture_output=True, text=True, timeout=timeout_seconds + 60)
@@ -524,6 +806,7 @@ def run_openclaw_task(
         timed_out=timed_out,
         timeout_phase=openclaw_meta["timeout_phase"],
         error_kind=openclaw_meta["error_kind"],
+        agent_id=agent_id,
         llm_rounds=extract_llm_rounds(response, state_dir=state_dir) if response else 0,
         tool_calls=openclaw_meta["tool_calls"],
         tool_failures=openclaw_meta["tool_failures"],
@@ -606,18 +889,26 @@ def safe_result_part(value: Any) -> str:
     return slug or "unknown"
 
 
-def build_result_profile(config_path: Path, task_files: list[Path]) -> tuple[str, str]:
+def build_result_profile(
+    config_path: Path,
+    task_files: list[Path],
+    agent_mode: str,
+) -> tuple[str, str]:
     config_stem = safe_result_part(config_path.stem)
+    mode_part = safe_result_part(agent_mode)
     if len(task_files) == 1:
         task = load_yaml(task_files[0])
         task_id = safe_result_part(task.get("id"))
         complexity = safe_result_part(task.get("complexity"))
-        result_profile = f"{config_stem}__{task_id}__{complexity}"
-        description = f"{config_path.name} / {task.get('id')} ({task.get('complexity', 'unknown')})"
+        result_profile = f"{config_stem}__{mode_part}__{task_id}__{complexity}"
+        description = (
+            f"{config_path.name} / {task.get('id')} ({task.get('complexity', 'unknown')}) "
+            f"[{agent_mode}]"
+        )
         return result_profile, description
 
-    result_profile = f"{config_stem}__all_tasks"
-    description = f"{config_path.name} / all tasks ({len(task_files)} tasks)"
+    result_profile = f"{config_stem}__{mode_part}__all_tasks"
+    description = f"{config_path.name} / all tasks ({len(task_files)} tasks) [{agent_mode}]"
     return result_profile, description
 
 
@@ -626,6 +917,7 @@ def run_profile(
     tasks_dir: Path,
     results_dir: Path,
     *,
+    agent_mode: str = "single",
     workspaces_dir: Path | None = None,
     ephemeral_workspaces: bool = False,
     task_id_filter: str | None = None,
@@ -636,22 +928,29 @@ def run_profile(
     results_dir = results_dir.resolve()
     cfg = load_yaml(config_path)
     profile = resolve_profile(cfg)
+    agent_mode = resolve_agent_mode(cfg, agent_mode)
+    entry_agent_id = resolve_entry_agent_id(agent_mode)
 
     ensure_docker_available()
     llama_proc: subprocess.Popen[str] | None = None
     try:
         llama_proc = ensure_local_model_server(cfg, config_path)
-        state_dir = ensure_openclaw_gateway(cfg, config_path, skip_setup=skip_setup)
+        state_dir = ensure_openclaw_gateway(
+            cfg,
+            config_path,
+            agent_mode=agent_mode,
+            skip_setup=skip_setup,
+        )
 
         task_files = sorted(tasks_dir.glob("*.yaml"), key=task_sort_key)
         if task_id_filter:
             task_files = [path for path in task_files if load_yaml(path)["id"] == task_id_filter]
             if not task_files:
                 raise ValueError(f"Task not found: {task_id_filter}")
-        result_profile, result_description = build_result_profile(config_path, task_files)
+        result_profile, result_description = build_result_profile(config_path, task_files, agent_mode)
         results_dir.mkdir(parents=True, exist_ok=True)
 
-        print(f"\n=== Profile: {result_profile} (OpenClaw) ===")
+        print(f"\n=== Profile: {result_profile} (OpenClaw, agent_mode={agent_mode}) ===")
         run_results: list[dict[str, Any]] = []
         profile_workspaces_dir = (
             default_task_workspaces_dir(profile)
@@ -669,20 +968,51 @@ def run_profile(
             else:
                 workspace = profile_workspaces_dir / task_id
                 reset_workspace(workspace)
-            prepare_workspace(workspace, task, agent_cfg=cfg.get("agent") or {})
+            prepare_workspace(
+                workspace,
+                task,
+                agent_cfg=cfg.get("agent") or {},
+                agent_mode=agent_mode,
+            )
+            container_workspace = multi_agent_container_workspace(workspace, state_dir)
+            if agent_mode == "multi":
+                prepare_multi_agent_task_links(
+                    state_dir,
+                    workspace,
+                    task_id=task_id,
+                    container_workspace=container_workspace,
+                )
 
             print(f"  Task: {task_id} ...", flush=True)
             print(f"    workspace={workspace}", flush=True)
+            print(f"    entry_agent={entry_agent_id}", flush=True)
+            task_message = (
+                build_coordinator_message(
+                    workspace,
+                    container_workspace=container_workspace,
+                )
+                if agent_mode == "multi"
+                else None
+            )
             metrics = run_openclaw_task(
                 workspace=workspace,
                 state_dir=state_dir,
                 cfg=cfg,
                 task_id=task_id,
                 profile=profile,
+                agent_mode=agent_mode,
+                agent_id=entry_agent_id,
+                message=task_message,
             )
             success, check_details, checks_total, checks_passed_count = run_checks(
                 workspace, task.get("success_checks", [])
             )
+            checks_path = workspace / "TASK_CHECKS.json"
+            verifier_confirmed = agent_mode == "multi" and transcript_indicates_verifier_pass(
+                metrics.transcript,
+                metrics.final_assistant_text,
+            )
+            agent_completed_effective = metrics.completed or verifier_confirmed
             tps = (
                 round(metrics.completion_tokens / metrics.wall_time_s, 2)
                 if metrics.wall_time_s > 0 and metrics.completion_tokens
@@ -693,10 +1023,12 @@ def run_profile(
                 if workspace.is_relative_to(ROOT)
                 else str(workspace)
             )
-            task_success = success and metrics.completed and not metrics.timed_out
+            task_success = success and agent_completed_effective and not metrics.timed_out
             entry = {
                 "profile": result_profile,
                 "model_profile": profile,
+                "agent_mode": agent_mode,
+                "entry_agent_id": entry_agent_id,
                 "config_stem": config_path.stem,
                 "task_id": task_id,
                 "complexity": task.get("complexity"),
@@ -712,6 +1044,9 @@ def run_profile(
                 "total_tokens": metrics.total_tokens,
                 "tokens_per_sec": tps,
                 "agent_completed": metrics.completed,
+                "verifier_confirmed": verifier_confirmed,
+                "agent_completed_effective": agent_completed_effective,
+                "checks_path": str(checks_path),
                 "agent_timed_out": metrics.timed_out,
                 "timeout_phase": metrics.timeout_phase,
                 "agent_error_kind": metrics.error_kind,
@@ -734,11 +1069,18 @@ def run_profile(
             }
             run_results.append(entry)
             print(
-                f"    time={metrics.wall_time_s}s success={task_success} "
-                f"checks={success} timed_out={metrics.timed_out} "
+                f"    time={metrics.wall_time_s}s task_success={task_success} "
+                f"checks={success} agent_completed={metrics.completed} "
+                f"verifier_confirmed={verifier_confirmed} timed_out={metrics.timed_out} "
                 f"exit={metrics.exit_code} tools={metrics.tool_calls} tps={tps}",
                 flush=True,
             )
+            if agent_mode == "multi":
+                container_checks_path = multi_agent_container_workspace(workspace, state_dir)
+                print(
+                    f"    checks_path={container_checks_path}/TASK_CHECKS.json",
+                    flush=True,
+                )
             if metrics.exit_code != 0:
                 diagnostic = (metrics.stderr or metrics.stdout or "").strip()
                 if diagnostic:
@@ -757,6 +1099,8 @@ def run_profile(
     summary = {
         "profile": result_profile,
         "model_profile": profile,
+        "agent_mode": agent_mode,
+        "entry_agent_id": entry_agent_id,
         "description": result_description,
         "model_description": cfg.get("description", ""),
         "executor": "openclaw-docker",
@@ -841,6 +1185,12 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Skip llama.cpp/OpenClaw startup and use existing services/state",
     )
+    parser.add_argument(
+        "--agent-mode",
+        choices=sorted(VALID_AGENT_MODES),
+        default=None,
+        help="Benchmark agent mode: single (default main agent) or multi (coordinator + roles)",
+    )
     return parser.parse_args()
 
 
@@ -854,6 +1204,7 @@ def main() -> int:
             args.config,
             args.tasks_dir,
             args.results_dir,
+            agent_mode=resolve_agent_mode(load_yaml(args.config), args.agent_mode),
             workspaces_dir=args.workspaces_dir,
             ephemeral_workspaces=args.ephemeral_workspaces,
             task_id_filter=args.task_id or None,

@@ -10,6 +10,7 @@ class OpenClawRunResult:
     timed_out: bool = False
     timeout_phase: str = ""
     error_kind: str = ""
+    agent_id: str = "main"
     llm_rounds: int = 0
     tool_calls: int = 0
     tool_failures: int = 0

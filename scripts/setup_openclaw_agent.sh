@@ -12,6 +12,7 @@ OPENCLAW_IMAGE="${OPENCLAW_IMAGE:-${OPENCLAW_BENCHMARK_IMAGE}}"
 OPENCLAW_GATEWAY_PORT="${OPENCLAW_GATEWAY_PORT:-18789}"
 PROFILE="${1:-openai}"
 CONFIG_ARG="${2:-}"
+AGENT_MODE="${OPENCLAW_AGENT_MODE:-${3:-single}}"
 
 resolve_config_source() {
   if [[ -n "${CONFIG_ARG}" ]]; then
@@ -140,12 +141,18 @@ install_openclaw_config() {
     --state-dir "${OPENCLAW_CONFIG_DIR}" \
     --bind "${OPENCLAW_GATEWAY_BIND}" \
     --gateway-port "${OPENCLAW_GATEWAY_PORT}" \
-    --gateway-token "${OPENCLAW_GATEWAY_TOKEN}")"
-  echo "Installed ${CONFIG_SOURCE} -> ${out}"
+    --gateway-token "${OPENCLAW_GATEWAY_TOKEN}" \
+    --agent-mode "${AGENT_MODE}")"
+  echo "Installed ${CONFIG_SOURCE} -> ${out} (agent_mode=${AGENT_MODE})"
 }
 
 sync_workspace_agent_files() {
-  if [[ "${PROFILE}" == "openai" ]]; then
+  if [[ "${PROFILE}" == "openai" && "${AGENT_MODE}" == "single" ]]; then
+    return 0
+  fi
+
+  if [[ "${AGENT_MODE}" == "multi" ]]; then
+    sync_multi_agent_workspaces
     return 0
   fi
 
@@ -161,6 +168,33 @@ sync_workspace_agent_files() {
   cp "${agents_src}" "${OPENCLAW_WORKSPACE_DIR}/AGENTS.md"
   cp "${tools_src}" "${OPENCLAW_WORKSPACE_DIR}/TOOLS.md"
   echo "Installed workspace agent files: ${OPENCLAW_WORKSPACE_DIR}/AGENTS.md, TOOLS.md"
+}
+
+sync_multi_agent_workspaces() {
+  local tools_src="${ROOT}/configs/TOOLS.md"
+  local role
+  local agents_src
+  local role_workspace
+  local agent_dir
+
+  if [[ ! -f "${tools_src}" ]]; then
+    echo "Workspace agent file not found: ${tools_src}" >&2
+    exit 1
+  fi
+
+  for role in coordinator planner coder verifier; do
+    agents_src="${ROOT}/configs/AGENTS.${role}.md"
+    if [[ ! -f "${agents_src}" ]]; then
+      echo "Multi-agent role file not found: ${agents_src}" >&2
+      exit 1
+    fi
+    role_workspace="${OPENCLAW_CONFIG_DIR}/workspace-${role}"
+    agent_dir="${OPENCLAW_CONFIG_DIR}/agents/${role}/agent"
+    mkdir -p "${role_workspace}" "${agent_dir}"
+    cp "${agents_src}" "${role_workspace}/AGENTS.md"
+    cp "${tools_src}" "${role_workspace}/TOOLS.md"
+    echo "Installed ${role} persona workspace: ${role_workspace}/AGENTS.md"
+  done
 }
 
 sync_openclaw_skills() {

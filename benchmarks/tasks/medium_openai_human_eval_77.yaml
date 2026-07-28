@@ -41,4 +41,6 @@ success_checks:
   - type: file_exists
     path: iscube.py
   - type: command_succeeds
+    command: python3 -c "from iscube import iscube; assert iscube(1) == True; assert iscube(2) == False; assert iscube(-1) == True; assert iscube(64) == True; assert iscube(180) == False; assert iscube(1000) == True; assert iscube(0) == True; assert iscube(1729) == False"
+  - type: command_succeeds
     command: python3 iscube.py

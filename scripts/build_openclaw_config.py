@@ -20,6 +20,10 @@ DEFAULT_GATEWAY_TOKEN = "local-dev-openclaw-token"
 DEFAULT_LOCAL_CONTEXT_TOKENS = 131_072
 DEFAULT_LOCAL_MAX_TOKENS = 4096
 MAX_AGENT_TIMEOUT_SECONDS = 300
+MULTI_AGENT_IDS = ("coordinator", "planner", "coder", "verifier")
+CONTAINER_STATE_ROOT = "/home/node/.openclaw"
+VALID_AGENT_MODES = frozenset({"single", "multi"})
+BENCHMARK_HARNESS_META_FILE = "benchmark-harness.json"
 
 OPENAI_MODELS: dict[str, dict[str, Any]] = {
     "gpt-4o-mini": {
@@ -107,7 +111,143 @@ def openai_model_catalog(model_id: str) -> dict[str, Any]:
     }
 
 
-def build_openclaw_config(cfg: dict[str, Any], state_dir: Path) -> Path:
+def normalize_agent_mode(agent_mode: str | None) -> str:
+    mode = str(agent_mode or "single").strip().lower()
+    if mode not in VALID_AGENT_MODES:
+        raise ValueError(f"Invalid agent_mode {agent_mode!r}; expected one of {sorted(VALID_AGENT_MODES)}")
+    return mode
+
+
+def agent_container_paths(agent_id: str) -> dict[str, str]:
+    return {
+        "workspace": f"{CONTAINER_STATE_ROOT}/workspace-{agent_id}",
+        "agentDir": f"{CONTAINER_STATE_ROOT}/agents/{agent_id}/agent",
+    }
+
+
+def multi_agent_tool_policy(agent_id: str) -> dict[str, list[str]]:
+    if agent_id == "coordinator":
+        return {
+            "allow": [
+                "sessions_list",
+                "sessions_history",
+                "sessions_send",
+                "session_status",
+            ],
+            "deny": [
+                "write",
+                "edit",
+                "apply_patch",
+                "exec",
+                "process",
+                "read",
+                "browser",
+                "benchmark_verify",
+            ],
+        }
+    if agent_id == "planner":
+        return {
+            "allow": ["read"],
+            "deny": [
+                "write",
+                "edit",
+                "apply_patch",
+                "exec",
+                "process",
+                "browser",
+                "benchmark_verify",
+                "sessions_send",
+                "sessions_spawn",
+            ],
+        }
+    if agent_id == "coder":
+        return {
+            "allow": ["read", "write", "edit", "apply_patch", "exec", "process"],
+            "deny": ["benchmark_verify", "sessions_send", "sessions_spawn"],
+        }
+    if agent_id == "verifier":
+        return {
+            "allow": ["read", "exec", "process", "benchmark_verify"],
+            "deny": ["write", "edit", "apply_patch", "sessions_send", "sessions_spawn"],
+        }
+    raise ValueError(f"Unknown multi-agent role: {agent_id}")
+
+
+def benchmark_harness_meta_path(state_dir: Path) -> Path:
+    return state_dir / BENCHMARK_HARNESS_META_FILE
+
+
+def write_benchmark_harness_metadata(state_dir: Path, agent_mode: str) -> Path:
+    mode = normalize_agent_mode(agent_mode)
+    state_dir.mkdir(parents=True, exist_ok=True)
+    out = benchmark_harness_meta_path(state_dir)
+    out.write_text(json.dumps({"agent_mode": mode}, indent=2) + "\n", encoding="utf-8")
+    return out
+
+
+def build_multi_agent_list(
+    *,
+    model_ref: str,
+    skills: list[str],
+) -> list[dict[str, Any]]:
+    role_names = {
+        "coordinator": "Coordinator",
+        "planner": "Planner",
+        "coder": "Coder",
+        "verifier": "Verifier",
+    }
+    entries: list[dict[str, Any]] = []
+    for agent_id in MULTI_AGENT_IDS:
+        paths = agent_container_paths(agent_id)
+        entry: dict[str, Any] = {
+            "id": agent_id,
+            "name": role_names[agent_id],
+            "workspace": paths["workspace"],
+            "agentDir": paths["agentDir"],
+            "model": model_ref,
+            "tools": multi_agent_tool_policy(agent_id),
+        }
+        if agent_id == "coordinator":
+            entry["default"] = True
+        if skills:
+            entry["skills"] = skills
+        entries.append(entry)
+    return entries
+
+
+def apply_agent_mode(
+    config: dict[str, Any],
+    *,
+    agent_mode: str,
+    model_ref: str,
+    skills: list[str],
+) -> dict[str, Any]:
+    mode = normalize_agent_mode(agent_mode)
+    if mode == "single":
+        return config
+
+    agents = config.setdefault("agents", {})
+    defaults = agents.setdefault("defaults", {})
+    defaults["workspace"] = "/workspace"
+    agents["list"] = build_multi_agent_list(model_ref=model_ref, skills=skills)
+
+    tools = config.setdefault("tools", {})
+    # Both requester and target must match allow (see OpenClaw session-visibility).
+    tools["agentToAgent"] = {
+        "enabled": True,
+        "allow": list(MULTI_AGENT_IDS),
+    }
+    sessions = tools.setdefault("sessions", {})
+    sessions["visibility"] = "all"
+    return config
+
+
+def build_openclaw_config(
+    cfg: dict[str, Any],
+    state_dir: Path,
+    *,
+    agent_mode: str = "single",
+) -> Path:
     agent_cfg = cfg.get("agent") or {}
     openclaw_cfg = cfg.get("openclaw") or {}
     model_ref = resolve_model_ref(cfg)
@@ -245,7 +385,14 @@ def build_openclaw_config(cfg: dict[str, Any], state_dir: Path) -> Path:
         }
 
     apply_project_skills(config)
+    apply_agent_mode(
+        config,
+        agent_mode=agent_mode,
+        model_ref=model_ref,
+        skills=skills if isinstance(skills, list) else [],
+    )
     state_dir.mkdir(parents=True, exist_ok=True)
+    write_benchmark_harness_metadata(state_dir, agent_mode)
     out = state_dir / "openclaw.json"
     out.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
 
@@ -302,7 +449,9 @@ def write_openclaw_config(
     bind: str,
     gateway_port: int,
     gateway_token: str | None = None,
+    agent_mode: str = "single",
 ) -> Path:
+    mode = normalize_agent_mode(agent_mode)
     token = gateway_token or default_gateway_token()
     cfg = load_config(config_path)
     if is_openclaw_json(cfg):
@@ -313,12 +462,13 @@ def write_openclaw_config(
             gateway_token=token,
         )
         apply_project_skills(config)
+        write_benchmark_harness_metadata(state_dir, mode)
         state_dir.mkdir(parents=True, exist_ok=True)
         out = state_dir / "openclaw.json"
         out.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
         return out
 
-    out = build_openclaw_config(cfg, state_dir)
+    out = build_openclaw_config(cfg, state_dir, agent_mode=mode)
     config = json.loads(out.read_text(encoding="utf-8"))
     apply_docker_gateway_defaults(
         config,
@@ -327,6 +477,7 @@ def write_openclaw_config(
         gateway_token=token,
     )
     apply_project_skills(config)
+    write_benchmark_harness_metadata(state_dir, mode)
     out.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
     
     return out
@@ -353,6 +504,12 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Persist gateway.auth.token for Control UI / WebSocket auth",
     )
+    parser.add_argument(
+        "--agent-mode",
+        default="single",
+        choices=sorted(VALID_AGENT_MODES),
+        help="Benchmark agent mode: single (default main agent) or multi (coordinator + roles)",
+    )
     return parser.parse_args()
 
 
@@ -368,6 +525,7 @@ def main() -> int:
             bind=args.bind,
             gateway_port=args.gateway_port,
             gateway_token=args.gateway_token,
+            agent_mode=args.agent_mode,
         )
     except (RuntimeError, ValueError) as exc:
         print(str(exc), file=sys.stderr)
